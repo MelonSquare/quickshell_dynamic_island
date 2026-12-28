@@ -1,21 +1,33 @@
 import QtQuick
 import QtQml.Models
 
-// Horizontal pages, swapped by dragging with the left button
+// Circular pages, swapped by dragging with the left button
 Item {
     implicitWidth: 515
     implicitHeight: 307
 
-    ListView {
+    PathView {
         id: pages
         anchors.fill: parent
         clip: true
 
-        orientation: ListView.Horizontal
-        snapMode: ListView.SnapOneItem                     // one page per drag
-        highlightRangeMode: ListView.StrictlyEnforceRange  // keeps currentIndex in sync
+        snapMode: PathView.SnapOneItem                     // one page per drag
+        highlightRangeMode: PathView.StrictlyEnforceRange  // keeps currentIndex in sync
+        preferredHighlightBegin: 0.5                       // current page sits mid-path
+        preferredHighlightEnd: 0.5
         highlightMoveDuration: 250
-        boundsBehavior: Flickable.StopAtBounds
+
+        // A straight line, one page width per item, centred on the view.
+        // PathView wraps items from one end of the path to the other.
+        path: Path {
+            startX: pages.width / 2 - pages.count * pages.width / 2
+            startY: pages.height / 2
+
+            PathLine {
+                x: pages.width / 2 + pages.count * pages.width / 2
+                y: pages.height / 2
+            }
+        }
 
         model: ObjectModel {
             Board {
