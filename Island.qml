@@ -1,8 +1,23 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 
 Scope {
+    id: root
+
+    // Whether the board is open. Lives here so IPC can reach it.
+    property bool expanded: false
+
+    // Outside Variants: a target name must be unique
+    IpcHandler {
+        target: "island"
+
+        function toggle(): void { root.expanded = !root.expanded }
+        function open(): void { root.expanded = true }
+        function close(): void { root.expanded = false }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -12,9 +27,6 @@ Scope {
             screen: modelData
             visible: modelData.name === "DP-1"
 
-            // Whether the board is open (one value per screen)
-            property bool expanded: false
-
             color: "transparent"
             // Fits the largest view and never resizes on hover.
             // The extra width is for the OutBack bounce.
@@ -23,8 +35,7 @@ Scope {
             margins.top: 5
             anchors.top: true
 
-            // Reserve only the closed pill (+13 is IslandPill's vertical padding).
-            // Without this, the whole window height is reserved.
+            // Reserve only the closed pill (+13 is IslandPill's vertical padding)
             exclusiveZone: Math.ceil(Math.max(timeView.implicitHeight,
                                               dateView.implicitHeight)) + 13
 
@@ -43,26 +54,35 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 // Decides what the island shows. Add new conditions here.
-                current: island.expanded ? boardView
+                current: root.expanded ? boardView
                        : hovered ? dateView
                        : timeView
 
-                // Left click opens the board
-                TapHandler {
-                    enabled: !island.expanded
-                    onTapped: island.expanded = true
-                }
-                // Right click closes it, leaving left clicks for board content
-                TapHandler {
-                    enabled: island.expanded
-                    acceptedButtons: Qt.RightButton
-                    onTapped: island.expanded = false
+                // Close only when the pointer *leaves*, so a board opened
+                // by keybind stays open while the pointer is elsewhere
+                onHoveredChanged: {
+                    if (hovered)
+                        leaveTimer.stop()
+                    else if (root.expanded)
+                        leaveTimer.restart()
                 }
 
                 Timer {
+                    id: leaveTimer
                     interval: 50
-                    running: island.expanded && !pill.hovered
-                    onTriggered: island.expanded = false
+                    onTriggered: root.expanded = false
+                }
+
+                // Left click opens the board
+                TapHandler {
+                    enabled: !root.expanded
+                    onTapped: root.expanded = true
+                }
+                // Right click closes it
+                TapHandler {
+                    enabled: root.expanded
+                    acceptedButtons: Qt.RightButton
+                    onTapped: root.expanded = false
                 }
 
                 IslandView {
