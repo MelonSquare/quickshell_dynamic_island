@@ -6,6 +6,17 @@ Item {
     implicitWidth: 515
     implicitHeight: 307
 
+    function step(direction: int): void {
+        // Set the slide direction explicitly: with only two pages,
+        // both directions are equally short
+        pages.movementDirection = direction > 0 ? PathView.Negative
+                                                : PathView.Positive
+        if (direction > 0)
+            pages.incrementCurrentIndex()
+        else
+            pages.decrementCurrentIndex()
+    }
+
     PathView {
         id: pages
         anchors.fill: parent

@@ -9,6 +9,9 @@ Scope {
     // Whether the board is open. Lives here so IPC can reach it.
     property bool expanded: false
 
+    // +1 = next board, -1 = previous board
+    signal boardStep(int step)
+
     // Outside Variants: a target name must be unique
     IpcHandler {
         target: "island"
@@ -16,6 +19,8 @@ Scope {
         function toggle(): void { root.expanded = !root.expanded }
         function open(): void { root.expanded = true }
         function close(): void { root.expanded = false }
+        function next(): void { if (root.expanded) root.boardStep(1) }
+        function previous(): void { if (root.expanded) root.boardStep(-1) }
     }
 
     Variants {
@@ -69,7 +74,7 @@ Scope {
 
                 Timer {
                     id: leaveTimer
-                    interval: 50
+                    interval: 300
                     onTriggered: root.expanded = false
                 }
 
@@ -97,7 +102,14 @@ Scope {
 
                 IslandView {
                     id: boardView
-                    BoardPager {}
+                    BoardPager {
+                        id: pager
+
+                        Connections {
+                            target: root
+                            function onBoardStep(step: int): void { pager.step(step) }
+                        }
+                    }
                 }
             }
         }
