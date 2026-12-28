@@ -13,9 +13,10 @@ Scope {
             visible: modelData.name === "DP-1"
 
             color: "transparent"
-            // Fixed canvas: only the pill inside it moves. Must fit the largest view.
-            implicitWidth: 400
-            implicitHeight: 35
+            // Fits the largest view and never resizes on hover.
+            // The extra width is for the OutBack bounce.
+            implicitWidth: Math.ceil(pill.maxWidth) + 32
+            implicitHeight: Math.ceil(pill.maxHeight)
             margins.top: 5
             anchors.top: true
 

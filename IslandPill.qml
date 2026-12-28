@@ -14,6 +14,18 @@ Rectangle {
     implicitWidth: current ? Math.max(current.implicitWidth + 45, 75) : 75
     implicitHeight: current ? Math.max(current.implicitHeight + 13, 20) : 20
 
+    // Size of the largest view, shown or not. Hovering does not change these.
+    readonly property real maxWidth: largest("implicitWidth", 45, 75)
+    readonly property real maxHeight: largest("implicitHeight", 13, 20)
+
+    function largest(prop, padding, minimum) {
+        let size = minimum
+        for (const child of pill.children)
+            if (child instanceof IslandView)
+                size = Math.max(size, child[prop] + padding)
+        return size
+    }
+
     Behavior on implicitWidth {
         NumberAnimation { duration: 300; easing.type: Easing.OutBack }
     }
