@@ -40,7 +40,7 @@ Item {
         }
 
         // One component per page
-        model: [powerPage, controlPage]
+        model: [controlPage, powerPage]
         delegate: Loader {
             required property Component modelData
             width: pages.width
@@ -49,8 +49,8 @@ Item {
         }
     }
 
-    Component { id: powerPage; PowerPage {} }
     Component { id: controlPage; ControlPage {} }
+    Component { id: powerPage; PowerPage {} }
 
     // Page indicator
     Row {
