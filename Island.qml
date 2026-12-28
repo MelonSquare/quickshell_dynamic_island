@@ -59,6 +59,12 @@ Scope {
                     onTapped: island.expanded = false
                 }
 
+                Timer {
+                    interval: 50
+                    running: island.expanded && !pill.hovered
+                    onTriggered: island.expanded = false
+                }
+
                 IslandView {
                     id: timeView
                     ClockWidget {}
