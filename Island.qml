@@ -74,7 +74,7 @@ Scope {
 
                 Timer {
                     id: leaveTimer
-                    interval: 300
+                    interval: 50
                     onTriggered: root.expanded = false
                 }
 

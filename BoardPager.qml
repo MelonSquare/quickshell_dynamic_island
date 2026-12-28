@@ -1,5 +1,4 @@
 import QtQuick
-import QtQml.Models
 
 // Circular pages, swapped by dragging with the left button
 Item {
@@ -26,7 +25,7 @@ Item {
         highlightRangeMode: PathView.StrictlyEnforceRange  // keeps currentIndex in sync
         preferredHighlightBegin: 0.5                       // current page sits mid-path
         preferredHighlightEnd: 0.5
-        highlightMoveDuration: 250
+        highlightMoveDuration: 200
 
         // A straight line, one page width per item, centred on the view.
         // PathView wraps items from one end of the path to the other.
@@ -40,19 +39,18 @@ Item {
             }
         }
 
-        model: ObjectModel {
-            Board {
-                width: pages.width
-                height: pages.height
-                title: "Hello, World!"
-            }
-            Board {
-                width: pages.width
-                height: pages.height
-                title: "Hello, World! (2)"
-            }
+        // One component per page
+        model: [powerPage, controlPage]
+        delegate: Loader {
+            required property Component modelData
+            width: pages.width
+            height: pages.height
+            sourceComponent: modelData
         }
     }
+
+    Component { id: powerPage; PowerPage {} }
+    Component { id: controlPage; ControlPage {} }
 
     // Page indicator
     Row {
