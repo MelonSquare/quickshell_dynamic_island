@@ -5,6 +5,12 @@ Item {
     implicitWidth: 515
     implicitHeight: 307
 
+    // Fires once the close fade has finished, so the jump is never seen
+    onVisibleChanged: {
+        if (!visible)
+            pages.positionViewAtIndex(0, PathView.Center)
+    }
+
     function step(direction: int): void {
         // Set the slide direction explicitly: with only two pages,
         // both directions are equally short
