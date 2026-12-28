@@ -97,7 +97,7 @@ Scope {
 
                 IslandView {
                     id: boardView
-                    Board {}
+                    BoardPager {}
                 }
             }
         }
