@@ -8,8 +8,8 @@ Item {
 
     readonly property real contentHeight: body.children.length > 0
                                         ? body.children[0].implicitHeight : 0
-    readonly property real verticalPadding: 28
-    implicitHeight: contentHeight + 2 * vertivalPadding
+    readonly property real verticalPadding: 26
+    implicitHeight: contentHeight + 2 * verticalPadding
 
     Item {
         id: body

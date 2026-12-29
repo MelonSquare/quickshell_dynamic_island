@@ -1,23 +1,23 @@
+import Quickshell
 import QtQuick
 
-// Dims the page and asks before a destructive action
-Rectangle {
+// Speech bubble in its own surface, hanging below anchor.item
+PopupWindow {
     id: popup
 
     property string message
     property string confirmText
+    readonly property bool hovered: visible && hover.hovered
     signal accepted
     signal rejected
 
-    color: "#cc101010"
+    // Popup's top-centre sits on the item's bottom-centre
+    anchor.edges: Edges.Bottom
+    anchor.gravity: Edges.Bottom
 
-    // Swallow clicks and drags so nothing underneath reacts.
-    // preventStealing stops the PathView from turning a drag into a page swipe.
-    MouseArea {
-        anchors.fill: parent
-        preventStealing: true
-        onClicked: popup.rejected()
-    }
+    implicitWidth: 260
+    implicitHeight: 96
+    color: "transparent"
 
     component Choice: Rectangle {
         id: choice
@@ -28,7 +28,7 @@ Rectangle {
         width: 110
         height: 34
         radius: 10
-        color: area.containsMouse ? "#585b70" : "#313244"
+        color: area.containsMouse ? "#585b70" : "#45475a"
 
         Text {
             id: caption
@@ -46,41 +46,51 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        anchors.centerIn: parent
-        width: 300
-        height: 96
-        radius: 14
-        color: "#1e1e2e"
+    Item {
+        anchors.fill: parent
 
-        // Clicks on the card itself must not dismiss the popup
-        MouseArea {
-            anchors.fill: parent
-            preventStealing: true
+        HoverHandler { id: hover }
+
+        // The tip: a square turned 45 degrees, half hidden behind the card
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: card.y - height / 2
+            width: 14
+            height: 14
+            rotation: 45
+            color: card.color
         }
 
-        Column {
-            anchors.centerIn: parent
-            spacing: 14
+        Rectangle {
+            id: card
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 84
+            radius: 14
+            color: "#313244"
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: popup.message
-                color: "#cdd6f4"
-                font.pixelSize: 15
-            }
-
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
+            Column {
+                anchors.centerIn: parent
                 spacing: 12
 
-                Choice {
-                    label: "Cancel"
-                    onClicked: popup.rejected()
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: popup.message
+                    color: "#cdd6f4"
+                    font.pixelSize: 14
                 }
-                Choice {
-                    label: popup.confirmText
-                    onClicked: popup.accepted()
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 12
+
+                    Choice {
+                        label: "Cancel"
+                        onClicked: popup.rejected()
+                    }
+                    Choice {
+                        label: popup.confirmText
+                        onClicked: popup.accepted()
+                    }
                 }
             }
         }

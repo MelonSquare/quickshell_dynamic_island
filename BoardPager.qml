@@ -33,7 +33,7 @@ Item {
         highlightRangeMode: PathView.StrictlyEnforceRange  // keeps currentIndex in sync
         preferredHighlightBegin: 0.5                       // current page sits mid-path
         preferredHighlightEnd: 0.5
-        highlightMoveDuration: 200
+        highlightMoveDuration: 300
 
         // A straight line, one page width per item, centred on the view.
         // PathView wraps items from one end of the path to the other.

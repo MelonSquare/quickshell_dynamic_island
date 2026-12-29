@@ -4,50 +4,42 @@ import QtQuick
 Board {
     id: page
 
-    // "" = no popup, otherwise "reboot" or "poweroff"
-    property string pending: ""
-
     // The parent is BoardPager's Loader, which is the PathView delegate
     readonly property bool current: parent ? parent.PathView.isCurrentItem : true
 
-    // Never leave a confirmation waiting after leaving the page or the board
-    onCurrentChanged: pending = ""
-    onVisibleChanged: pending = ""
+    // Never leave a button armed after leaving the page or the board
+    onCurrentChanged: buttons.armedButton = null
+    onVisibleChanged: buttons.armedButton = null
 
     function systemctl(verb: string): void {
-        pending = ""
         Quickshell.execDetached(["systemctl", verb])
     }
 
     Row {
+        id: buttons
+        property Item armedButton: null
+
         anchors.centerIn: parent
         spacing: 16
-        enabled: page.pending === ""
 
         PowerButton {
+            group: buttons
             icon: "\uf023"   // nf-fa-lock (no action yet)
         }
         PowerButton {
+            group: buttons
             icon: "\uf186"   // nf-fa-moon
-            onClicked: page.systemctl("suspend")
+            onConfirmed: page.systemctl("suspend")
         }
         PowerButton {
+            group: buttons
             icon: "\uf01e"   // nf-fa-arrow_rotate_right
-            onClicked: page.pending = "reboot"
+            onConfirmed: page.systemctl("reboot")
         }
         PowerButton {
+            group: buttons
             icon: "\uf011"   // nf-fa-power_off
-            onClicked: page.pending = "poweroff"
+            onConfirmed: page.systemctl("poweroff")
         }
-    }
-
-    ConfirmPopup {
-        anchors.fill: parent
-        visible: page.pending !== ""
-        message: page.pending === "reboot" ? "Reboot this computer?"
-                                           : "Power off this computer?"
-        confirmText: page.pending === "reboot" ? "Reboot" : "Power off"
-        onAccepted: page.systemctl(page.pending)
-        onRejected: page.pending = ""
     }
 }
