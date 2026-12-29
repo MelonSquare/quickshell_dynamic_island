@@ -3,7 +3,8 @@ import QtQuick
 // Circular pages, swapped by dragging with the left button
 Item {
     implicitWidth: 515
-    implicitHeight: 307
+    readonly property real maxPageHeight: 320   // must fit the tallest page
+    implicitHeight: pages.currentItem?.item?.implicitHeight ?? maxPageHeight
 
     // Fires once the close fade has finished, so the jump is never seen
     onVisibleChanged: {
@@ -24,7 +25,8 @@ Item {
 
     PathView {
         id: pages
-        anchors.fill: parent
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+        height: parent.maxPageHeight
         clip: true
 
         snapMode: PathView.SnapOneItem                     // one page per drag

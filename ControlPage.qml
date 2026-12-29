@@ -1,8 +1,6 @@
 import QtQuick
 
 Board {
-    title: "Control Center"
-
     Column {
         anchors.centerIn: parent
         spacing: 12

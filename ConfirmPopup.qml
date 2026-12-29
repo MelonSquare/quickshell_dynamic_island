@@ -49,7 +49,7 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 300
-        height: 120
+        height: 96
         radius: 14
         color: "#1e1e2e"
 
@@ -61,7 +61,7 @@ Rectangle {
 
         Column {
             anchors.centerIn: parent
-            spacing: 18
+            spacing: 14
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter

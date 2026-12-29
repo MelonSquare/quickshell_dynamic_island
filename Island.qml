@@ -102,6 +102,11 @@ Scope {
 
                 IslandView {
                     id: boardView
+                    reservedHeight: pager.maxPageHeight
+                    anchors.centerIn: undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: 6.5
+                    anchors.horizontalCenter: parent.horizontalCenter
                     BoardPager {
                         id: pager
 

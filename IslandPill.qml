@@ -16,7 +16,7 @@ Rectangle {
 
     // Size of the largest view, shown or not. Hovering does not change these.
     readonly property real maxWidth: largest("implicitWidth", 45, 75)
-    readonly property real maxHeight: largest("implicitHeight", 13, 20)
+    readonly property real maxHeight: largest("reservedHeight", 13, 20)
 
     function largest(prop, padding, minimum) {
         let size = minimum

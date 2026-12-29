@@ -4,24 +4,22 @@ import QtQuick
 Item {
     id: board
 
-    property string title
     default property alias content: body.data
 
-    Text {
-        id: label
-        anchors { top: parent.top; left: parent.left; margins: 16 }
-        text: board.title
-        color: "#cdd6f4"
-        font.pixelSize: 18
-    }
+    readonly property real contentHeight: body.children.length > 0
+                                        ? body.children[0].implicitHeight : 0
+    readonly property real verticalPadding: 28
+    implicitHeight: contentHeight + 2 * vertivalPadding
 
     Item {
         id: body
+        height: board.contentHeight
         anchors {
-            top: label.bottom; bottom: parent.bottom
+            top: parent.top;
             left: parent.left; right: parent.right
-            margins: 16
-            bottomMargin: 24   // room for the page dots
+            topMargin: board.verticalPadding
+            leftMargin: 16
+            rightMargin: 16
         }
     }
 }

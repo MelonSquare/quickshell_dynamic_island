@@ -4,8 +4,6 @@ import QtQuick
 Board {
     id: page
 
-    title: "Power"
-
     // "" = no popup, otherwise "reboot" or "poweroff"
     property string pending: ""
 
