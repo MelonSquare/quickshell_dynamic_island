@@ -12,8 +12,8 @@ Rectangle {
 
     readonly property int duration: 150   // length of every cross-fade
 
-    implicitWidth: 100
-    implicitHeight: 100
+    implicitWidth: 80
+    implicitHeight: 80
     radius: 16
     // #101010 is IslandPill's background, which is what the board sits on
     color: armed ? "#f9e2af" : hover.hovered ? "#45475a" : "#101010"

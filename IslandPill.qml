@@ -15,7 +15,7 @@ Rectangle {
     implicitHeight: current ? Math.max(current.implicitHeight + 13, 20) : 20
 
     // Size of the largest view, shown or not. Hovering does not change these.
-    readonly property real maxWidth: largest("implicitWidth", 45, 75)
+    readonly property real maxWidth: largest("reservedWidth", 45, 75)
     readonly property real maxHeight: largest("reservedHeight", 13, 20)
 
     function largest(prop, padding, minimum) {

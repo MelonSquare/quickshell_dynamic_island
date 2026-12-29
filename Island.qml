@@ -75,7 +75,12 @@ Scope {
                 Timer {
                     id: leaveTimer
                     interval: 50
-                    onTriggered: root.expanded = false
+                    onTriggered: if (!pager.busy && !resizeTimer.running) root.expanded = false
+                }
+
+                Timer {
+                    id: resizeTimer
+                    interval: 400
                 }
 
                 // Left click opens the board
@@ -102,6 +107,7 @@ Scope {
 
                 IslandView {
                     id: boardView
+                    reservedWidth: pager.maxPageWidth
                     reservedHeight: pager.maxPageHeight
                     anchors.centerIn: undefined
                     anchors.top: parent.top
@@ -109,6 +115,9 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     BoardPager {
                         id: pager
+                        onImplicitWidthChanged: resizeTimer.restart()
+                        onBusyChanged: if (!busy && !pill.hovered && root.expanded)
+                                       leaveTimer.restart()
 
                         Connections {
                             target: root

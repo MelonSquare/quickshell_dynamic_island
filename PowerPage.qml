@@ -3,6 +3,8 @@ import QtQuick
 
 Board {
     id: page
+    topPadding: 16
+    implicitWidth: buttons.implicitWidth
 
     // The parent is BoardPager's Loader, which is the PathView delegate
     readonly property bool current: parent ? parent.PathView.isCurrentItem : true

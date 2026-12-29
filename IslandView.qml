@@ -5,6 +5,7 @@ Item {
     id: view
 
     readonly property bool shown: parent !== null && parent.current === view
+    property real reservedWidth: implicitWidth
     property real reservedHeight: implicitHeight
 
     implicitWidth: children.length > 0 ? children[0].implicitWidth : 0

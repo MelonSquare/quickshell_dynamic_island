@@ -2,8 +2,10 @@ import QtQuick
 
 // Circular pages, swapped by dragging with the left button
 Item {
-    implicitWidth: 515
-    readonly property real maxPageHeight: 320   // must fit the tallest page
+    readonly property real maxPageWidth: 483
+    implicitWidth: pages.currentItem?.item?.implicitWidth ?? maxPageWidth
+    readonly property real maxPageHeight: 460   // must fit the tallest page
+    readonly property bool busy: pages.currentItem?.item?.busy ?? false   // new
     implicitHeight: pages.currentItem?.item?.implicitHeight ?? maxPageHeight
 
     // Fires once the close fade has finished, so the jump is never seen
@@ -25,7 +27,8 @@ Item {
 
     PathView {
         id: pages
-        anchors { top: parent.top; left: parent.left; right: parent.right }
+        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+        width: parent.maxPageWidth
         height: parent.maxPageHeight
         clip: true
 
@@ -48,7 +51,7 @@ Item {
         }
 
         // One component per page
-        model: [controlPage, powerPage]
+        model: [controlCenterPagePage, powerPage]
         delegate: Loader {
             required property Component modelData
             width: pages.width
@@ -57,7 +60,7 @@ Item {
         }
     }
 
-    Component { id: controlPage; ControlPage {} }
+    Component { id: controlCenterPagePage; ControlCenterPage {} }
     Component { id: powerPage; PowerPage {} }
 
     // Page indicator

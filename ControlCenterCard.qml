@@ -1,0 +1,71 @@
+import QtQuick
+
+Rectangle {
+    id: card
+
+    required property string icon
+    required property string content
+    required property string host
+
+    property bool checkable: true
+    property bool checked: false
+    property var run: undefined   // function for the > button, unused for now
+    signal toggled
+
+    implicitHeight: info.implicitHeight + 20
+    radius: 14
+    color: "#1e1e2e"
+
+    Column {
+        id: info
+        anchors {
+            left: parent.left; right: controls.left; top: parent.top
+            leftMargin: 14; rightMargin: 8; topMargin: 10
+        }
+        spacing: 2
+
+        Text {
+            text: card.icon
+            color: "#89b4fa"
+            font.family: "Symbols Nerd Font"
+            font.pixelSize: 20
+        }
+        Text {
+            text: card.content
+            color: "#cdd6f4"
+            font.pixelSize: 13
+        }
+        Text {
+            width: parent.width
+            text: card.host
+            textFormat: Text.PlainText   // SSIDs and device names are untrusted
+            elide: Text.ElideRight
+            color: "#a6adc8"
+            font.pixelSize: 11
+        }
+    }
+
+    Column {
+        id: controls
+        anchors {
+            right: parent.right; rightMargin: 10
+            verticalCenter: parent.verticalCenter
+        }
+        spacing: 10
+
+        // Turns the radio on and off
+        ToggleSwitch {
+            anchors.horizontalCenter: parent.horizontalCenter
+            opacity: card.checkable ? 1 : 0   // keeps the layout stable
+            enabled: card.checkable
+            checked: card.checked
+            onToggled: card.toggled()
+        }
+
+        ChevronButton {
+            // Lines up with the > on the sliders below
+            anchors { right: parent.right; rightMargin: -2 }
+            onClicked: if (card.run) card.run()
+        }
+    }
+}
