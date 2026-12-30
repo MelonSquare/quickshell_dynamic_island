@@ -20,6 +20,8 @@ Board {
     // Bluetooth: first connected device
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btDevice: Bluetooth.devices.values.find(d => d.connected) ?? null
+    readonly property var earphone: Bluetooth.devices.values.find(
+        d => d.connected && d.icon.startsWith("audio-")) ?? null
 
     // Audio: volume and muted are only valid while the node is tracked
     readonly property var sink: Pipewire.defaultAudioSink
@@ -104,7 +106,9 @@ Board {
                 width: cardRow.cardWidth
                 // nf-md-bluetooth / nf-md-bluetooth_off
                 icon: page.adapter?.enabled ? "\udb80\udcaf" : "\udb80\udcb2"
-                content: "Bluetooth"
+                content: earphone?.batteryAvailable
+                       ? `Bluetooth (${Math.round(earphone.battery * 100)}%)`
+                       : "Bluetooth"
                 host: !page.adapter ? "No adapter"
                     : !page.adapter.enabled ? "Off"
                     : page.btDevice?.name ?? "Not connected"
