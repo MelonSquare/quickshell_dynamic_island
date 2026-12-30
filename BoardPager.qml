@@ -36,7 +36,7 @@ Item {
         highlightRangeMode: PathView.StrictlyEnforceRange  // keeps currentIndex in sync
         preferredHighlightBegin: 0.5                       // current page sits mid-path
         preferredHighlightEnd: 0.5
-        highlightMoveDuration: 300
+        highlightMoveDuration: 250
 
         // A straight line, one page width per item, centred on the view.
         // PathView wraps items from one end of the path to the other.
@@ -62,25 +62,4 @@ Item {
 
     Component { id: controlCenterPagePage; ControlCenterPage {} }
     Component { id: powerPage; PowerPage {} }
-
-    // Page indicator
-    Row {
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 6
-        spacing: 8
-
-        Repeater {
-            model: pages.count
-
-            Rectangle {
-                required property int index
-                width: 8
-                height: 8
-                radius: 4
-                color: "#cdd6f4"
-                opacity: index === pages.currentIndex ? 1 : 0.3
-            }
-        }
-    }
 }

@@ -8,11 +8,11 @@ Item {
 
     readonly property real contentHeight: body.children.length > 0
                                         ? body.children[0].implicitHeight : 0
-    readonly property real verticalPadding: 28   // below: room for the page dots
-    property real topPadding: verticalPadding    // a page can tighten this
-    property real bottomPadding: verticalPadding // and this, if it has no dots
+    // 6.5 px of pill padding adds to these, so 16 matches the 22.5 px sides
+    property real topPadding: 16      // a page with a text header can tighten this
+    property real bottomPadding: 16
     implicitWidth: 483
-    implicitHeight: contentHeight + topPadding + verticalPadding
+    implicitHeight: contentHeight + topPadding + bottomPadding
 
     // No side margins: IslandPill's own padding already gives 22.5 px per side
     Item {

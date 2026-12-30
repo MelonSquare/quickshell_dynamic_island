@@ -3,8 +3,7 @@ import QtQuick
 
 Board {
     id: page
-    topPadding: 16
-    bottomPadding: 16   // no page dots here
+    topPadding: 10   // same as ControlCenterPage
 
     signal closeRequested
 
@@ -76,7 +75,7 @@ Board {
         Rectangle {
             width: parent.width
             height: 36
-            radius: 10
+            radius: 12
             color: "#1e1e2e"
             border { width: 1; color: input.activeFocus ? "#89b4fa" : "#313244" }
 
@@ -135,8 +134,8 @@ Board {
         ListView {
             id: list
             width: parent.width
-            // Fits the results (56 px rows, 8 px gaps), between 60 and 320
-            height: Math.max(60, Math.min(320, page.results.length * 64 - 8))
+            // Fits the results (56 px rows, 8 px gaps), at most 5 whole rows
+            height: Math.max(60, Math.min(312, page.results.length * 64 - 8))
             spacing: 8
             clip: true
             boundsBehavior: Flickable.StopAtBounds
