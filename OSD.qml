@@ -11,6 +11,7 @@ Rectangle {
     property var run: undefined   // function for the > button, unused for now
     readonly property alias dragging: area.pressed
     signal moved(real value)
+    signal detailsRequested
 
     implicitHeight: 70
     radius: 14
@@ -25,7 +26,7 @@ Rectangle {
 
     ChevronButton {
         anchors { top: parent.top; right: parent.right; topMargin: 4; rightMargin: 8 }
-        onClicked: if (osd.run) osd.run()
+        onClicked: osd.detailsRequested()
     }
 
     Rectangle {

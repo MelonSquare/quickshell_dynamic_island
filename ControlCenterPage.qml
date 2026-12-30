@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
@@ -110,6 +111,7 @@ Board {
                 checkable: page.adapter !== null
                 checked: page.adapter?.enabled ?? false
                 onToggled: page.adapter.enabled = !page.adapter.enabled
+                onDetailsRequested: Quickshell.execDetached(["blueman-manager"])
             }
         }
 
@@ -138,6 +140,7 @@ Board {
                 page.audio.muted = false
                 page.audio.volume = v
             }
+            onDetailsRequested: Quickshell.execDetached(["pavucontrol"])
         }
     }
 }

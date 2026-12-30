@@ -11,6 +11,7 @@ Rectangle {
     property bool checked: false
     property var run: undefined   // function for the > button, unused for now
     signal toggled
+    signal detailsRequested
 
     implicitHeight: info.implicitHeight + 20
     radius: 14
@@ -65,7 +66,7 @@ Rectangle {
         ChevronButton {
             // Lines up with the > on the sliders below
             anchors { right: parent.right; rightMargin: -2 }
-            onClicked: if (card.run) card.run()
+            onClicked: card.detailsRequested()
         }
     }
 }
