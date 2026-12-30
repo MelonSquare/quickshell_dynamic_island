@@ -47,7 +47,7 @@ Scope {
             id: island
             required property var modelData
             screen: modelData
-            visible: modelData.name === "DP-1"
+            // visible: modelData.name === "DP-1"
 
             color: "transparent"
             // Fits the largest view and never resizes on hover.
