@@ -12,6 +12,23 @@ Scope {
     // +1 = next board, -1 = previous board
     signal boardStep(int step)
 
+    // True for a moment after focus moves
+    property bool peeking: false
+
+    Connections {
+        target: NiriState
+        function onFocusMoved(): void {
+            root.peeking = true
+            peekTimer.restart()
+        }
+    }
+
+    Timer {
+        id: peekTimer
+        interval: 1000    // how long the indicator stays
+        onTriggered: root.peeking = false
+    }
+
     // Outside Variants: a target name must be unique
     IpcHandler {
         target: "island"
@@ -60,6 +77,7 @@ Scope {
 
                 // Decides what the island shows. Add new conditions here.
                 current: root.expanded ? boardView
+                       : root.peeking ? workspaceView
                        : hovered ? dateView
                        : timeView
 
@@ -103,6 +121,11 @@ Scope {
                 IslandView {
                     id: dateView
                     ClockWidget { detail: true }
+                }
+
+                IslandView {
+                    id: workspaceView
+                    WorkspaceIndicator { output: island.modelData.name }
                 }
 
                 IslandView {
