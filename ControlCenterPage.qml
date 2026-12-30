@@ -7,6 +7,7 @@ import QtQuick
 Board {
     id: page
     topPadding: 10
+    implicitWidth: 360
 
     // True while a slider is held, so the island must not close
     readonly property bool busy: displayOsd.dragging || soundOsd.dragging
@@ -41,7 +42,9 @@ Board {
     }
 
     Column {
-        width: parent.width
+        // width: parent.width
+        width: parent.implicitWidth
+        anchors.horizontalCenter: parent.horizontalCenter
         spacing: 12
 
         // Header
