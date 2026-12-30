@@ -126,7 +126,7 @@ Board {
         OSD {
             id: soundOsd
             width: parent.width
-            content: "Sound"
+            content: AudioOutput.label
             icon: page.muted ? "\ueee8"            // nf-fa-volume_xmark
                 : page.volume < 0.01 ? "\uf026"    // nf-fa-volume_off
                 : page.volume < 0.5 ? "\uf027"     // nf-fa-volume_low
