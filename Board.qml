@@ -10,6 +10,7 @@ Item {
                                         ? body.children[0].implicitHeight : 0
     readonly property real verticalPadding: 28   // below: room for the page dots
     property real topPadding: verticalPadding    // a page can tighten this
+    property real bottomPadding: verticalPadding // and this, if it has no dots
     implicitWidth: 483
     implicitHeight: contentHeight + topPadding + verticalPadding
 

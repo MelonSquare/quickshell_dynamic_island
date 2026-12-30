@@ -1,0 +1,175 @@
+import Quickshell
+import QtQuick
+
+Board {
+    id: page
+    topPadding: 16
+    bottomPadding: 16   // no page dots here
+
+    signal closeRequested
+
+    readonly property var results: {
+        const query = input.text.toLowerCase()
+        return Cliphist.entries.filter(
+            e => `${e.content} ${e.type} ${e.detail}`.toLowerCase().includes(query))
+    }
+
+    // Runs every time the page is opened
+    function reset(): void {
+        input.clear()
+        list.currentIndex = 0
+        list.positionViewAtBeginning()
+        Cliphist.refresh()
+        input.forceActiveFocus()
+    }
+
+    function move(step: int): void {
+        list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + step))
+        list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+    }
+
+    function copyCurrent(): void {
+        const entry = results[list.currentIndex]
+        if (!entry)
+            return
+        Cliphist.copy(entry.id)
+        closeRequested()
+    }
+
+    Component.onCompleted: Qt.callLater(page.reset)
+    onEnabledChanged: if (enabled) Qt.callLater(page.reset)
+
+    Column {
+        width: parent.width
+        spacing: 12
+
+        // Header
+        Item {
+            width: parent.width
+            implicitHeight: 30
+
+            Text {
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                text: "Clipboard"
+                color: "white"
+                font.pixelSize: 15
+            }
+            Row {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 6
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: `${Cliphist.entries.length} ${Cliphist.entries.length === 1 ? "item" : "items"}`
+                    color: "#a6adc8"
+                    font.pixelSize: 12
+                }
+                IconButton {
+                    icon: "\uf1f8"   // nf-fa-trash
+                    confirm: true    // wiping can't be undone
+                    onClicked: Cliphist.wipe()
+                }
+            }
+        }
+
+        // Search field
+        Rectangle {
+            width: parent.width
+            height: 36
+            radius: 10
+            color: "#1e1e2e"
+            border { width: 1; color: input.activeFocus ? "#89b4fa" : "#313244" }
+
+            Text {
+                id: searchIcon
+                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                text: "\uf002"   // nf-fa-search
+                color: "#89b4fa"
+                font.family: "Symbols Nerd Font"
+                font.pixelSize: 14
+            }
+
+            TextInput {
+                id: input
+                anchors {
+                    left: searchIcon.right; leftMargin: 8
+                    right: parent.right; rightMargin: 12
+                    verticalCenter: parent.verticalCenter
+                }
+                color: "#cdd6f4"
+                selectionColor: "#89b4fa"
+                selectedTextColor: "#1e1e2e"
+                font.pixelSize: 13
+                clip: true
+
+                onTextChanged: {
+                    list.currentIndex = 0
+                    list.positionViewAtBeginning()
+                }
+
+                Keys.onUpPressed: page.move(-1)
+                Keys.onDownPressed: page.move(1)
+                Keys.onReturnPressed: page.copyCurrent()
+                Keys.onEnterPressed: page.copyCurrent()
+                Keys.onEscapePressed: page.closeRequested()
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Delete && (event.modifiers & Qt.ShiftModifier)) {
+                        const entry = page.results[list.currentIndex]
+                        if (entry)
+                            Cliphist.remove(entry.id)
+                        event.accepted = true
+                    }
+                }
+
+                // preeditText: hide while an IME (e.g. Hangul) is composing
+                Text {
+                    visible: input.text === "" && input.preeditText === ""
+                    text: "Search history..."
+                    color: "#a6adc8"
+                    font: input.font
+                }
+            }
+        }
+
+        // ListView, not Repeater: only rows on screen are created
+        ListView {
+            id: list
+            width: parent.width
+            // Fits the results (56 px rows, 8 px gaps), between 60 and 320
+            height: Math.max(60, Math.min(320, page.results.length * 64 - 8))
+            spacing: 8
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            onCountChanged: if (currentIndex < 0 && count > 0) currentIndex = 0
+
+            model: ScriptModel {
+                values: page.results
+                objectProp: "id"
+            }
+
+            delegate: ClipboardItem {
+                required property var modelData
+                required property int index
+
+                width: ListView.view.width
+                entryId: modelData.id
+                content: modelData.content
+                type: modelData.type
+                detail: modelData.detail
+                isFocused: ListView.isCurrentItem
+
+                onSelected: list.currentIndex = index
+                onCopyRequested: Cliphist.copy(entryId)
+                onRemoveRequested: Cliphist.remove(entryId)
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: list.count === 0
+                text: input.text === "" ? "Copy something and it shows up here" : "No matches"
+                color: "#a6adc8"
+                font.pixelSize: 13
+            }
+        }
+    }
+}
