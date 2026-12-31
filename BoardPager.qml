@@ -2,11 +2,16 @@ import QtQuick
 
 // Circular pages, swapped by dragging with the left button
 Item {
+    id: pager
+
     readonly property real maxPageWidth: 483
     implicitWidth: pages.currentItem?.item?.implicitWidth ?? maxPageWidth
     readonly property real maxPageHeight: 460   // must fit the tallest page
-    readonly property bool busy: pages.currentItem?.item?.busy ?? false   // new
+    readonly property bool busy: pages.currentItem?.item?.busy ?? false
+    readonly property bool wantsKeyboard: pages.currentItem?.item?.wantsKeyboard ?? false
     implicitHeight: pages.currentItem?.item?.implicitHeight ?? maxPageHeight
+
+    signal closeRequested
 
     // Fires once the close fade has finished, so the jump is never seen
     onVisibleChanged: {
@@ -15,8 +20,7 @@ Item {
     }
 
     function step(direction: int): void {
-        // Set the slide direction explicitly: with only two pages,
-        // both directions are equally short
+        // Set the slide direction explicitly, so it matches the requested step
         pages.movementDirection = direction > 0 ? PathView.Negative
                                                 : PathView.Positive
         if (direction > 0)
@@ -51,7 +55,7 @@ Item {
         }
 
         // One component per page
-        model: [controlCenterPagePage, powerPage]
+        model: [controlCenterPage, wallpaperPage, powerPage]
         delegate: Loader {
             required property Component modelData
             width: pages.width
@@ -60,6 +64,10 @@ Item {
         }
     }
 
-    Component { id: controlCenterPagePage; ControlCenterPage {} }
+    Component { id: controlCenterPage; ControlCenterPage {} }
+    Component {
+        id: wallpaperPage
+        WallpaperSwitcherPage { onCloseRequested: pager.closeRequested() }
+    }
     Component { id: powerPage; PowerPage {} }
 }

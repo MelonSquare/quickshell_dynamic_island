@@ -106,6 +106,8 @@ Scope {
             readonly property bool popupHere: NotificationState.popup !== null
                                            && NotificationState.popupScreen === modelData.name
                                            && !pageHere && !root.expanded
+            readonly property bool typingHere: root.expanded && pager.wantskeyboard
+                                            && root.focusedScreen() === modelData.name
             // Hovering the popup pauses its timeout
             readonly property bool holdingPopup: popupHere && pill.hovered
             onHoldingPopupChanged: NotificationState.hold(holdingPopup)
@@ -115,7 +117,7 @@ Scope {
             onLauncherHereChanged: resizeTimer.restart()
 
             // Typing needs the keyboard. Overlay keeps pages visible over fullscreen.
-            WlrLayershell.keyboardFocus: clipboardHere || launcherHere
+            WlrLayershell.keyboardFocus: clipboardHere || launcherHere || typingHere
                                        ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
@@ -247,8 +249,10 @@ Scope {
                     BoardPager {
                         id: pager
                         onImplicitWidthChanged: resizeTimer.restart()
+                        onImplicitHeightChanged: resizeTimer.restart()
                         onBusyChanged: if (!busy && !island.pointerInside && root.expanded)
                                        leaveTimer.restart()
+                        onCloseRequested: root.expanded = false
 
                         Connections {
                             target: root
