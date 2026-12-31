@@ -50,7 +50,7 @@ Item {
         }
 
         // One component per page
-        model: [controlCenterPage, powerPage]
+        model: [controlCenterPage, calendarPage, powerPage]
         delegate: Loader {
             required property Component modelData
             width: pages.width
@@ -60,5 +60,6 @@ Item {
     }
 
     Component { id: controlCenterPage; ControlCenterPage {} }
+    Component { id: calendarPage; CalendarPage {} }
     Component { id: powerPage; PowerPage {} }
 }
