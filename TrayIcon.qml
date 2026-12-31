@@ -1,33 +1,80 @@
 import Quickshell
-import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
 
-// One tray item in its own circular island
+// One tray entry in its own circular island
 Rectangle {
     id: button
 
-    required property SystemTrayItem item
+    required property var entry
+    readonly property var item: entry?.item ?? null
+    readonly property bool leaving: entry?.leaving ?? false
 
     radius: width / 2
     color: "#101010"   // same as IslandPill
+    enabled: !leaving
 
-    // Grow in when the item appears
     scale: 0
-    Component.onCompleted: scale = 1
-    Behavior on scale {
-        NumberAnimation { duration: 250; easing.type: Easing.OutBack }
+    Component.onCompleted: {
+        if (leaving)
+            disappear.start()
+        else
+            appear.start()
+    }
+    onLeavingChanged: if (leaving) {
+        appear.stop()
+        disappear.start()
+    }
+
+    NumberAnimation {
+        id: appear
+        target: button; property: "scale"; to: 1
+        duration: 250; easing.type: Easing.OutBack
+    }
+
+    // Shrink to a tiny dot, hold it briefly, then vanish
+    SequentialAnimation {
+        id: disappear
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: button; property: "scale"; to: 0.2
+                duration: 220; easing.type: Easing.InCubic
+            }
+            NumberAnimation { target: content; property: "opacity"; to: 0; duration: 150 }
+        }
+        PauseAnimation { duration: 120 }
+        NumberAnimation { target: button; property: "scale"; to: 0; duration: 100 }
+        ScriptAction { script: TrayState.drop(button.entry) }
     }
 
     function openMenu(): void {
-        if (button.item?.hasMenu)
+        console.info(`tray: open menu, hasMenu=${item?.hasMenu}`)
+        if (item?.hasMenu)
             menuAnchor.open()
     }
 
-    IconImage {
-        anchors.centerIn: parent
-        implicitSize: Math.round(button.height * 0.55)
-        source: button.item?.icon ?? ""
+    Item {
+        id: content
+        anchors.fill: parent
+
+        Text {
+            anchors.centerIn: parent
+            visible: text !== ""
+            text: button.entry?.glyph ?? ""
+            // Red marks a status warning
+            color: button.entry?.statusKey ? "#f38ba8" : "#cdd6f4"
+            font.family: "Symbols Nerd Font"
+            font.pixelSize: Math.round(button.height * 0.55)
+        }
+
+        // Apps without a glyph in tray.json keep their own icon
+        IconImage {
+            anchors.centerIn: parent
+            visible: (button.entry?.glyph ?? "") === ""
+            implicitSize: Math.round(button.height * 0.6)
+            source: button.entry?.image ?? ""
+        }
     }
 
     QsMenuAnchor {
@@ -36,6 +83,7 @@ Rectangle {
         anchor.item: button
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
+        onOpened: console.info("tray: menu opened")
     }
 
     MouseArea {
@@ -44,16 +92,18 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: mouse => {
+            if (button.entry?.statusKey === "status-bluetooth") {
+                Quickshell.execDetached(["blueman-manager"])
+                return
+            }
             if (!button.item)
                 return
-            if (mouse.button === Qt.RightButton)
-                button.openMenu()
-            else if (mouse.button === Qt.MiddleButton)
-                button.item.secondaryActivate()
-            else if (button.item.onlyMenu)
-                button.openMenu()
-            else
+            console.info(`tray: click button=${mouse.button} id="${button.item.id}"`)
+            // Left and right open the menu; middle activates the app
+            if (mouse.button === Qt.MiddleButton || !button.item.hasMenu)
                 button.item.activate()
+            else
+                button.openMenu()
         }
 
         onWheel: wheel => {

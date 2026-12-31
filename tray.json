@@ -1,0 +1,8 @@
+{
+    "hidden": ["blueman", "bluetooth", "Fcitx", "nm-applet"],
+    "icons": {
+        "steam": "\uf1b6",
+        "thunderbird": "\uf0e0",
+        "nm-applet": "\uf1eb"
+    }
+}
