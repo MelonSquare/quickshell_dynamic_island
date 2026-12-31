@@ -119,10 +119,18 @@ Scope {
                                        ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
+            // tray-related things
+            readonly property real traySize: exclusiveZone
+            readonly property real trayWidth: Math.max(TrayState.left.length,
+                                                       TrayState.right.length) * (traySize + 6)
+            readonly property bool pointerInside:
+                                   pill.hovered || leftTray.hovered || rightTray.hovered
+            property bool hoverView: false
+
             color: "transparent"
             // Fits the largest view and never resizes on hover.
             // The extra width is for the OutBack bounce.
-            implicitWidth: Math.ceil(pill.maxWidth) + 64
+            implicitWidth: Math.ceil(pill.maxWidth + 2 * trayWidth) + 64
             implicitHeight: Math.ceil(pill.maxHeight)
             margins.top: 5
             anchors.top: true
@@ -131,8 +139,19 @@ Scope {
             exclusiveZone: Math.ceil(Math.max(timeView.implicitHeight,
                                               dateView.implicitHeight)) + 13
 
+            onPointerInsideChanged: {
+                if (pointerInside)
+                    leaveTimer.stop()
+                else
+                    leaveTimer.restart()
+            }
+        
             // Everything outside the pill is click-through
-            mask: Region { item: pill }
+            mask: Region {
+                item: pill
+                Region { item: leftTray }
+                Region { item: rightTray }
+            }
 
             BackgroundEffect.blurRegion: Region {
                 item: pill
@@ -152,22 +171,16 @@ Scope {
                        : root.expanded ? boardView
                        : island.popupHere ? popupView
                        : root.peeking ? workspaceView
-                       : hovered ? dateView
+                       : hoverView ? dateView
                        : timeView
-
-                // Close only when the pointer *leaves*, so a board opened
-                // by keybind stays open while the pointer is elsewhere
-                onHoveredChanged: {
-                    if (hovered)
-                        leaveTimer.stop()
-                    else if (root.expanded || island.pageHere)
-                        leaveTimer.restart()
-                }
+                   
+                onHoveredChanged: if (hovered) island.hoverView = true
 
                 Timer {
                     id: leaveTimer
                     interval: 50
                     onTriggered: {
+                        island.hoverView = false
                         if (resizeTimer.running)
                             return
                         if (island.pageHere)
@@ -234,7 +247,7 @@ Scope {
                     BoardPager {
                         id: pager
                         onImplicitWidthChanged: resizeTimer.restart()
-                        onBusyChanged: if (!busy && !pill.hovered && root.expanded)
+                        onBusyChanged: if (!busy && !island.pointerInside && root.expanded)
                                        leaveTimer.restart()
 
                         Connections {
@@ -297,6 +310,22 @@ Scope {
                         onImplicitHeightChanged: resizeTimer.restart()
                     }
                 }
+            }
+
+            TraySide {
+                id: leftTray
+                pill: pill
+                items: TrayState.left
+                leftOfPill: true
+                size: island.traySize
+            }
+
+            TraySide {
+                id: rightTray
+                pill: pill
+                items: TrayState.right
+                leftOfPill: false
+                size: island.traySize
             }
         }
     }
