@@ -1,0 +1,22 @@
+Catppuccin Mocha, with a black pill and a few custom shades
+
+Background: #1e1e2e
+Second Background: #262637
+Contrast: #101010
+Active: #313244
+Highlight: #45475a
+Foreground: #cdd6f4
+Accent Color: #89b4fa
+White/Black Color: #ffffff
+Yellow Color: #f9e2af
+Red Color: #f38ba8
+Green Color: #a6e3a1
+
+Shell overlayHover: #585b70
+Shell subtext: #a6adc8
+Shell muted: #9399b2
+Shell inactive: #6c7086
+Shell faint: #585b70
+Shell accentText: #1e1e2e
+Shell brightText: #000000
+Shell criticalSurface: #3b2531

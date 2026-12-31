@@ -1,0 +1,113 @@
+diff --git a/Theme.qml b/Theme.qml
+index 8f6ed56..b5cad08 100644
+--- a/Theme.qml
++++ b/Theme.qml
+@@ -4,16 +4,18 @@ import Quickshell
+ import Quickshell.Io
+ import QtQuick
+ 
+-// Every color of the shell. theme.json picks "current" or a file in themes/.
++// Every color of the shell. theme.json picks a file in themes/.
+ // Theme files use the names on material-theme.com/docs/reference/color-palette
++// A "Shell <role>: #hex" line overrides one role below.
+ Singleton {
+     id: root
+ 
+-    property string name: "current"
++    property string name: "catppuccin-mocha"
+     property var loaded: null   // palette from a theme file
+ 
+-    // Built in: the original look
+-    readonly property var current: ({
++    // Safety copy of catppuccin-mocha, used until a theme file loads
++    // or when it fails. To change colors, edit the file, not this.
++    readonly property var fallback: ({
+         base: "#101010", surface: "#1e1e2e", surfaceHover: "#262637",
+         surfaceAlt: "#313244", overlay: "#45475a", overlayHover: "#585b70",
+         text: "#cdd6f4", textBright: "#ffffff", subtext: "#a6adc8",
+@@ -23,7 +25,7 @@ Singleton {
+         criticalSurface: "#3b2531"
+     })
+ 
+-    readonly property var p: loaded ?? current
++    readonly property var p: loaded ?? fallback
+ 
+     // "over" laid on "under" with the given strength, 0..1
+     function mix(under: string, over: string, amount: real): color {
+@@ -54,7 +56,7 @@ Singleton {
+         }
+         const bg = c["background"]
+         const fg = c["foreground"]
+-        return {
++        const roles = {
+             base: c["contrast"], surface: bg,
+             surfaceHover: c["second background"], surfaceAlt: c["active"],
+             overlay: c["highlight"], overlayHover: mix(c["highlight"], fg, 0.15),
+@@ -66,6 +68,9 @@ Singleton {
+             success: c["green color"],
+             criticalSurface: mix(bg, c["red color"], 0.18)
+         }
++        for (const role in roles)
++            roles[role] = c["shell " + role.toLowerCase()] ?? roles[role]
++        return roles
+     }
+ 
+     FileView {
+@@ -74,18 +79,15 @@ Singleton {
+         onFileChanged: reload()
+         onLoaded: {
+             try {
+-                root.name = JSON.parse(text()).theme || "current"
++                root.name = JSON.parse(text()).theme || "catppuccin-mocha"
+             } catch (error) {
+                 console.warn("theme.json:", error)
+             }
+         }
+     }
+ 
+-    onNameChanged: if (name === "current") loaded = null
+-
+     FileView {
+-        path: root.name === "current" ? ""
+-            : Qt.resolvedUrl("./themes/" + root.name + ".theme")
++        path: Qt.resolvedUrl("./themes/" + root.name + ".theme")
+         watchChanges: true
+         onFileChanged: reload()
+         onLoaded: root.loaded = root.convert(text())
+diff --git a/theme.json b/theme.json
+index 00304e1..32cdf0b 100644
+--- a/theme.json
++++ b/theme.json
+@@ -1,3 +1,3 @@
+ {
+-    "theme": "current"
++    "theme": "catppuccin-mocha"
+ }
+diff --git a/themes/catppuccin-mocha.theme b/themes/catppuccin-mocha.theme
+new file mode 100644
+index 0000000..8c31f4c
+--- /dev/null
++++ b/themes/catppuccin-mocha.theme
+@@ -0,0 +1,22 @@
++Catppuccin Mocha, with a black pill and a few custom shades
++
++Background: #1e1e2e
++Second Background: #262637
++Contrast: #101010
++Active: #313244
++Highlight: #45475a
++Foreground: #cdd6f4
++Accent Color: #89b4fa
++White/Black Color: #ffffff
++Yellow Color: #f9e2af
++Red Color: #f38ba8
++Green Color: #a6e3a1
++
++Shell overlayHover: #585b70
++Shell subtext: #a6adc8
++Shell muted: #9399b2
++Shell inactive: #6c7086
++Shell faint: #585b70
++Shell accentText: #1e1e2e
++Shell brightText: #000000
++Shell criticalSurface: #3b2531
