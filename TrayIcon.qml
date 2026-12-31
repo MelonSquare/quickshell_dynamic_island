@@ -60,6 +60,8 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.alignWhenCentered: false    // allow sub-pixel centering
+            anchors.horizontalCenterOffset: 0.6
             visible: text !== ""
             text: button.entry?.glyph ?? ""
             // Red marks a status warning
