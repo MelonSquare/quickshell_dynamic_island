@@ -196,7 +196,11 @@ Scope {
 
                 IslandView {
                     id: workspaceView
-                    WorkspaceIndicator { output: island.modelData.name }
+                    implicitHeight: timeView.implicitHeight
+                    WorkspaceIndicator {
+                        output: island.modelData.name
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
 
                 IslandView {

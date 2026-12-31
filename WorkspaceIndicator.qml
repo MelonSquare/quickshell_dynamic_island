@@ -64,4 +64,18 @@ Row {
             }
         }
     }
+
+    // Shown when this output has no windows
+    Text {
+        visible: indicator.items.length === 0
+        width: indicator.iconSize
+        height: indicator.iconSize
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+
+        text: "\ueae4"   // nf-cod-empty_window
+        font.family: "Symbols Nerd Font"
+        font.pixelSize: indicator.iconSize - 2
+        color: "#6c7086"
+    }
 }
