@@ -190,7 +190,7 @@ Scope {
                     reservedHeight: 460
                     anchors.centerIn: undefined
                     anchors.top: parent.top
-                    anchors.topMargin: 6.5
+                    anchors.topMargin: 7
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     // Unloaded once the close fade has finished
