@@ -53,14 +53,14 @@ Board {
                     width: page.edgeSlot
                     horizontalAlignment: Text.AlignHCenter
                     text: "\udb80\udced"   // nf-md-calendar
-                    color: "#89b4fa"
+                    color: Theme.accent
                     font.family: "Symbols Nerd Font"
                     font.pixelSize: 22
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: grid.title       // e.g. "December 2026"
-                    color: "white"
+                    color: Theme.textBright
                     font.pixelSize: 19
                 }
             }
@@ -73,13 +73,13 @@ Board {
                     width: 64
                     height: 30
                     radius: 8
-                    color: todayArea.containsMouse ? "#45475a" : "#1e1e2e"
+                    color: todayArea.containsMouse ? Theme.overlay : Theme.surface
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     Text {
                         anchors.centerIn: parent
                         text: "Today"
-                        color: "#cdd6f4"
+                        color: Theme.text
                         font.pixelSize: 12
                     }
                     MouseArea {
@@ -126,7 +126,7 @@ Board {
                     required property string shortName
 
                     text: shortName.slice(0, 2)   // "Sun" -> "Su"
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font.pixelSize: 12
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -160,14 +160,14 @@ Board {
                         width: 28
                         height: 28
                         radius: width / 2
-                        color: "white"
+                        color: Theme.textBright
                         visible: cell.isToday
                     }
                     Text {
                         anchors.centerIn: parent
                         text: cell.model.day
-                        color: cell.isToday ? "black"
-                             : cell.inMonth ? "#cdd6f4" : "#585b70"
+                        color: cell.isToday ? Theme.brightText
+                             : cell.inMonth ? Theme.text : Theme.faint
                         font.pixelSize: 13
                     }
                 }

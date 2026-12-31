@@ -17,7 +17,7 @@ Rectangle {
 
     implicitHeight: 52
     radius: 10
-    color: isFocused ? "#313244" : area.containsMouse ? "#262637" : "#1e1e2e"
+    color: isFocused ? Theme.surfaceAlt : area.containsMouse ? Theme.surfaceHover : Theme.surface
     Behavior on color { ColorAnimation { duration: 100 } }
 
     // Left-aligned, so icons and names line up from row to row
@@ -34,7 +34,7 @@ Rectangle {
             width: 36
             height: 36
             radius: 8
-            color: root.isFocused ? "#45475a" : "#313244"
+            color: root.isFocused ? Theme.overlay : Theme.surfaceAlt
 
             Image {
                 id: picture
@@ -52,7 +52,7 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: root.iconSource === "" || picture.status === Image.Error
                 text: "\uf2d0"   // nf-fa-window_maximize
-                color: "#89b4fa"
+                color: Theme.accent
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 18
             }
@@ -68,7 +68,7 @@ Rectangle {
                 text: root.appName
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: "#cdd6f4"
+                color: Theme.text
                 font.pixelSize: 13
             }
             Text {
@@ -77,7 +77,7 @@ Rectangle {
                 text: root.detail
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: "#a6adc8"
+                color: Theme.subtext
                 font.pixelSize: 11
             }
         }

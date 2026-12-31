@@ -27,7 +27,7 @@ Rectangle {
 
     implicitHeight: 56
     radius: 10
-    color: isFocused ? "#313244" : "#1e1e2e"
+    color: isFocused ? Theme.surfaceAlt : Theme.surface
     Behavior on color { ColorAnimation { duration: 100 } }
 
     MouseArea {
@@ -41,7 +41,7 @@ Rectangle {
         width: 3
         height: 24
         radius: 1.5
-        color: "#89b4fa"
+        color: Theme.accent
         visible: root.isFocused
     }
 
@@ -53,13 +53,13 @@ Rectangle {
         height: 36
         radius: 6
         color: root.type === "Color" ? root.qmlColor(root.content)
-             : root.isFocused ? "#45475a" : "#313244"
+             : root.isFocused ? Theme.overlay : Theme.surfaceAlt
 
         Text {
             anchors.centerIn: parent
             visible: root.type !== "Color" && thumb.status !== Image.Ready
             text: root.icon
-            color: "#89b4fa"
+            color: Theme.accent
             font.family: "Symbols Nerd Font"
             font.pixelSize: 16
         }
@@ -97,7 +97,7 @@ Rectangle {
             text: root.content
             textFormat: Text.PlainText   // clipboard data is untrusted
             elide: Text.ElideRight
-            color: "#cdd6f4"
+            color: Theme.text
             font.pixelSize: 13
         }
         Text {
@@ -105,7 +105,7 @@ Rectangle {
             text: root.type + ": " + root.detail
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: "#a6adc8"
+            color: Theme.subtext
             font.pixelSize: 11
         }
     }
@@ -116,14 +116,14 @@ Rectangle {
         width: 64
         height: 26
         radius: 8
-        color: "#45475a"
+        color: Theme.overlay
         opacity: toast.running ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         Text {
             anchors.centerIn: parent
             text: "Copied"
-            color: "#cdd6f4"
+            color: Theme.text
             font.pixelSize: 12
         }
     }

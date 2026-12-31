@@ -15,7 +15,7 @@ Rectangle {
 
     implicitHeight: info.implicitHeight + 20
     radius: 14
-    color: "#1e1e2e"
+    color: Theme.surface
 
     Column {
         id: info
@@ -27,13 +27,13 @@ Rectangle {
 
         Text {
             text: card.icon
-            color: "#89b4fa"
+            color: Theme.accent
             font.family: "Symbols Nerd Font"
             font.pixelSize: 20
         }
         Text {
             text: card.content
-            color: "#cdd6f4"
+            color: Theme.text
             font.pixelSize: 13
         }
         Text {
@@ -41,7 +41,7 @@ Rectangle {
             text: card.host
             textFormat: Text.PlainText   // SSIDs and device names are untrusted
             elide: Text.ElideRight
-            color: "#a6adc8"
+            color: Theme.subtext
             font.pixelSize: 11
         }
     }

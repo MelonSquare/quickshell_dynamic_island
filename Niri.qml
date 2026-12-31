@@ -18,7 +18,7 @@ Scope {
             screen: modelData
             anchors { top: true; left: true; right: true }
             implicitHeight: 30
-            color: "#1C1F22"
+            color: Theme.base
 
             Row {
                 spacing: 10
@@ -37,13 +37,13 @@ Scope {
                             width: 30
                             height: 20
                             radius: 3
-                            color: model.isFocused ? "#106DAA"
-                                 : model.isActive ? "#377B86" : "#222225"
+                            color: model.isFocused ? Theme.accent
+                                 : model.isActive ? Theme.overlayHover : Theme.surface
 
                             Text {
                                 anchors.centerIn: parent
                                 text: model.name || model.index
-                                color: "white"
+                                color: Theme.textBright
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -55,7 +55,7 @@ Scope {
 
                 Text {
                     text: niri.focusedWindow?.title ?? ""
-                    color: "#89919A"
+                    color: Theme.subtext
                 }
             }
         }

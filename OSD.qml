@@ -15,12 +15,12 @@ Rectangle {
 
     implicitHeight: 70
     radius: 14
-    color: "#1e1e2e"
+    color: Theme.surface
 
     Text {
         anchors { top: parent.top; left: parent.left; topMargin: 9; leftMargin: 14 }
         text: osd.content
-        color: "#cdd6f4"
+        color: Theme.text
         font.pixelSize: 13
     }
 
@@ -37,14 +37,14 @@ Rectangle {
         }
         height: 26
         radius: height / 2
-        color: "#313244"
+        color: Theme.surfaceAlt
 
         Rectangle {
             height: parent.height
             radius: parent.radius
             // Never narrower than a circle, so the icon stays on the fill
             width: height + (track.width - height) * Math.max(0, Math.min(1, osd.value))
-            color: "#cdd6f4"
+            color: Theme.text
         }
 
         Text {
@@ -53,7 +53,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: osd.icon
-            color: "#1e1e2e"
+            color: Theme.surface
             font.family: "Symbols Nerd Font"
             font.pixelSize: 14
         }

@@ -17,7 +17,7 @@ Board {
             Text {
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 text: "Notifications"
-                color: "white"
+                color: Theme.textBright
                 font.pixelSize: 19
             }
 
@@ -27,14 +27,14 @@ Board {
 
                 IconButton {
                     icon: "\uf1f8"   // nf-fa-trash
-                    iconColor: "#9399b2"
+                    iconColor: Theme.muted
                     confirm: true    // clearing can't be undone
                     onClicked: NotificationState.clear()
                 }
                 IconButton {
                     // nf-fa-bell_slash / nf-fa-bell
                     icon: NotificationState.dnd ? "\uf1f6" : "\uf0f3"
-                    iconColor: NotificationState.dnd ? "#585b70" : "#cdd6f4"
+                    iconColor: NotificationState.dnd ? Theme.faint : Theme.text
                     onClicked: NotificationState.toggleDnd()
                 }
             }
@@ -66,7 +66,7 @@ Board {
                 anchors.centerIn: parent
                 visible: list.count === 0
                 text: "No notifications"
-                color: "#a6adc8"
+                color: Theme.subtext
                 font.pixelSize: 13
             }
         }

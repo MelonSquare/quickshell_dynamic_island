@@ -45,13 +45,13 @@ Board {
             width: parent.width
             height: 36
             radius: 12
-            color: "#1e1e2e"
+            color: Theme.surface
 
             Text {
                 id: searchIcon
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 text: "\uf002"   // nf-fa-search
-                color: "#89b4fa"
+                color: Theme.accent
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14
             }
@@ -63,9 +63,9 @@ Board {
                     right: parent.right; rightMargin: 12
                     verticalCenter: parent.verticalCenter
                 }
-                color: "#cdd6f4"
-                selectionColor: "#89b4fa"
-                selectedTextColor: "#1e1e2e"
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.surface
                 font.pixelSize: 13
                 clip: true
 
@@ -81,7 +81,7 @@ Board {
                 Text {
                     visible: input.text === "" && input.preeditText === ""
                     text: "Search wallpapers..."
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font: input.font
                 }
             }
@@ -128,7 +128,7 @@ Board {
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: 12
-                        color: "#313244"   // shown while the image loads
+                        color: Theme.surfaceAlt   // shown while the image loads
                         scale: entry.focused ? 1 : 0.75
                         opacity: entry.focused ? 1 : 0.4
 
@@ -180,7 +180,7 @@ Board {
                 text: Wallpapers.files.length === 0
                     ? "No images in " + Wallpapers.directory : "No matches"
                 textFormat: Text.PlainText
-                color: "#a6adc8"
+                color: Theme.subtext
                 font.pixelSize: 13
             }
         }
@@ -191,7 +191,7 @@ Board {
             text: page.selected === "" ? " " : Wallpapers.fileName(page.selected)
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
-            color: "#cdd6f4"
+            color: Theme.text
             font.pixelSize: 13
         }
     }

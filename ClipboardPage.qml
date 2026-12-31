@@ -50,7 +50,7 @@ Board {
             Text {
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 text: "Clipboard"
-                color: "white"
+                color: Theme.textBright
                 font.pixelSize: 15
             }
             Row {
@@ -60,7 +60,7 @@ Board {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: `${Cliphist.entries.length} ${Cliphist.entries.length === 1 ? "item" : "items"}`
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font.pixelSize: 12
                 }
                 IconButton {
@@ -76,13 +76,13 @@ Board {
             width: parent.width
             height: 36
             radius: 12
-            color: "#1e1e2e"
+            color: Theme.surface
 
             Text {
                 id: searchIcon
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 text: "\uf002"   // nf-fa-search
-                color: "#89b4fa"
+                color: Theme.accent
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14
             }
@@ -94,9 +94,9 @@ Board {
                     right: parent.right; rightMargin: 12
                     verticalCenter: parent.verticalCenter
                 }
-                color: "#cdd6f4"
-                selectionColor: "#89b4fa"
-                selectedTextColor: "#1e1e2e"
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.surface
                 font.pixelSize: 13
                 clip: true
 
@@ -123,7 +123,7 @@ Board {
                 Text {
                     visible: input.text === "" && input.preeditText === ""
                     text: "Search history..."
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font: input.font
                 }
             }
@@ -165,7 +165,7 @@ Board {
                 anchors.centerIn: parent
                 visible: list.count === 0
                 text: input.text === "" ? "Copy something and it shows up here" : "No matches"
-                color: "#a6adc8"
+                color: Theme.subtext
                 font.pixelSize: 13
             }
         }

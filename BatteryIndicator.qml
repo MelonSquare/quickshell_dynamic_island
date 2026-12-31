@@ -16,7 +16,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         visible: !UPower.onBattery
         text: "\uf492"   // nf-oct-plug
-        color: "#cdd6f4"
+        color: Theme.text
         font.family: "Symbols Nerd Font"
         font.pixelSize: 13
     }
@@ -24,7 +24,7 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         text: Math.round(indicator.level * 100) + "%"
-        color: "#cdd6f4"
+        color: Theme.text
         font.pixelSize: 12
     }
 
@@ -32,7 +32,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         // nf-fa-battery_0 .. battery_4
         text: ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"][Math.round(indicator.level * 4)] ?? "\uf244"
-        color: indicator.low ? "#f38ba8" : "#a6e3a1"
+        color: indicator.low ? Theme.danger : Theme.success
         font.family: "Symbols Nerd Font"
         font.pixelSize: 16
     }

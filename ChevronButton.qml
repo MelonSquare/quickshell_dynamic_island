@@ -9,12 +9,12 @@ Rectangle {
     implicitWidth: 26
     implicitHeight: 26
     radius: width / 2
-    color: area.containsMouse ? "#45475a" : "transparent"
+    color: area.containsMouse ? Theme.overlay : "transparent"
 
     Text {
         anchors.centerIn: parent
         text: "\uf105"   // nf-fa-angle_right
-        color: "#cdd6f4"
+        color: Theme.text
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14
     }

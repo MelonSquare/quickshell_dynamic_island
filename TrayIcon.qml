@@ -11,7 +11,7 @@ Rectangle {
     readonly property bool leaving: entry?.leaving ?? false
 
     radius: width / 2
-    color: "#101010"   // same as IslandPill
+    color: Theme.base   // same as IslandPill
     enabled: !leaving
 
     scale: 0
@@ -65,7 +65,7 @@ Rectangle {
             visible: text !== ""
             text: button.entry?.glyph ?? ""
             // Red marks a status warning
-            color: button.entry?.statusKey ? "#f38ba8" : "#cdd6f4"
+            color: button.entry?.statusKey ? Theme.danger : Theme.text
             font.family: "Symbols Nerd Font"
             font.pixelSize: Math.round(button.height * 0.55)
         }

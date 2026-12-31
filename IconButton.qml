@@ -5,7 +5,7 @@ Rectangle {
     id: button
 
     property string icon
-    property color iconColor: "#cdd6f4"
+    property color iconColor: Theme.text
     property bool confirm: false
     property bool armed: false
     signal clicked
@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: 30
     implicitHeight: 30
     radius: 8
-    color: armed ? "#f9e2af" : area.containsMouse ? "#45475a" : "transparent"
+    color: armed ? Theme.warning : area.containsMouse ? Theme.overlay : "transparent"
     Behavior on color { ColorAnimation { duration: 150 } }
 
     Text {
@@ -28,7 +28,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: "\uf00c"   // nf-fa-check
-        color: "#1e1e2e"
+        color: Theme.accentText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14
         opacity: button.armed ? 1 : 0

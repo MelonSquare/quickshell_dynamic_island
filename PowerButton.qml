@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: 80
     radius: 16
     // #101010 is IslandPill's background, which is what the board sits on
-    color: armed ? "#f9e2af" : hover.hovered ? "#45475a" : "#101010"
+    color: armed ? Theme.warning : hover.hovered ? Theme.overlay : Theme.base
 
     Behavior on color {
         ColorAnimation { duration: button.duration }
@@ -26,7 +26,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: button.icon
-        color: "#cdd6f4"
+        color: Theme.text
         font.family: "Symbols Nerd Font"
         font.pixelSize: 36
         opacity: button.armed ? 0 : 1
@@ -38,7 +38,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: "\uf00c"   // nf-fa-check
-        color: "#1e1e2e"
+        color: Theme.accentText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 36
         opacity: button.armed ? 1 : 0

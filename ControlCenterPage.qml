@@ -60,7 +60,7 @@ Board {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\uf313"   // nf-linux-nixos
-                    color: "#89b4fa"
+                    color: Theme.accent
                     font.family: "Symbols Nerd Font"
                     font.pixelSize: 18
                 }
@@ -68,13 +68,13 @@ Board {
                     id: timeText
                     anchors.verticalCenter: parent.verticalCenter
                     text: Time.time
-                    color: "white"
+                    color: Theme.textBright
                     font.pointSize: 13
                 }
                 ClockWidget {
                     anchors.baseline: timeText.baseline
                     text: Time.date
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font.pointSize: 10
                 }
             }

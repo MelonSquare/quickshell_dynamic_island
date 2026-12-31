@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: 38
     implicitHeight: 22
     radius: height / 2
-    color: checked ? "#89b4fa" : "#45475a"
+    color: checked ? Theme.accent : Theme.overlay
 
     Behavior on color {
         ColorAnimation { duration: 150 }
@@ -22,7 +22,7 @@ Rectangle {
         width: toggle.height - 6
         height: width
         radius: width / 2
-        color: toggle.checked ? "#1e1e2e" : "#cdd6f4"
+        color: toggle.checked ? Theme.accentText : Theme.text
 
         Behavior on x {
             NumberAnimation { duration: 150; easing.type: Easing.OutCubic }

@@ -36,7 +36,7 @@ Rectangle {
     // Compact rows share one height, so the list can fit whole rows
     implicitHeight: compact ? 68 : column.implicitHeight + endPad * 2
     radius: 12
-    color: !compact ? "transparent" : notif?.urgency === 2 ? "#3b2531" : "#1e1e2e"
+    color: !compact ? "transparent" : notif?.urgency === 2 ? Theme.criticalSurface : Theme.surface
 
     MouseArea {
         anchors.fill: parent
@@ -99,7 +99,7 @@ Rectangle {
                     visible: text !== ""
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    color: "#a6adc8"
+                    color: Theme.subtext
                     font.pixelSize: bubble.compact ? 10 : 11
                 }
                 Text {
@@ -107,7 +107,7 @@ Rectangle {
                     text: bubble.notif?.summary ?? ""
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    color: "#cdd6f4"
+                    color: Theme.text
                     font.pixelSize: bubble.compact ? 12 : 14
                     font.bold: true
                 }
@@ -119,7 +119,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     maximumLineCount: bubble.compact ? 1 : 3
                     elide: Text.ElideRight
-                    color: "#cdd6f4"
+                    color: Theme.text
                     font.pixelSize: bubble.compact ? 11 : 12
                 }
             }
@@ -153,7 +153,7 @@ Rectangle {
                          / bubble.buttonActions.length
                     height: 30
                     radius: 10
-                    color: area.containsMouse ? "#585b70" : "#45475a"
+                    color: area.containsMouse ? Theme.overlayHover : Theme.overlay
 
                     Text {
                         id: caption
@@ -162,7 +162,7 @@ Rectangle {
                         text: actionButton.modelData.text
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
-                        color: "#cdd6f4"
+                        color: Theme.text
                         font.pixelSize: 12
                     }
 

@@ -59,7 +59,7 @@ Row {
                 text: AppGlyphs.glyph(entry.win?.appId ?? "")
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: indicator.iconSize - 2
-                color: entry.focused ? "#ffffff" : "#6c7086"
+                color: entry.focused ? Theme.textBright : Theme.inactive
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
         }
@@ -76,6 +76,6 @@ Row {
         text: "\ueae4"   // nf-cod-empty_window
         font.family: "Symbols Nerd Font"
         font.pixelSize: indicator.iconSize - 2
-        color: "#6c7086"
+        color: Theme.inactive
     }
 }

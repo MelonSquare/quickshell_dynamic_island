@@ -28,12 +28,12 @@ PopupWindow {
         width: 110
         height: 34
         radius: 10
-        color: area.containsMouse ? "#585b70" : "#45475a"
+        color: area.containsMouse ? Theme.overlayHover : Theme.overlay
 
         Text {
             id: caption
             anchors.centerIn: parent
-            color: "#cdd6f4"
+            color: Theme.text
             font.pixelSize: 13
         }
 
@@ -66,7 +66,7 @@ PopupWindow {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 84
             radius: 14
-            color: "#313244"
+            color: Theme.surfaceAlt
 
             Column {
                 anchors.centerIn: parent
@@ -75,7 +75,7 @@ PopupWindow {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: popup.message
-                    color: "#cdd6f4"
+                    color: Theme.text
                     font.pixelSize: 14
                 }
 

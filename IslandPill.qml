@@ -7,7 +7,7 @@ Rectangle {
     property Item current
     readonly property alias hovered: hover.hovered
 
-    color: "#101010"
+    color: Theme.base
     radius: 20
     clip: true
 
