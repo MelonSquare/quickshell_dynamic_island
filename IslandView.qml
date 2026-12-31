@@ -41,7 +41,7 @@ Item {
             SequentialAnimation {
                 PropertyAction { target: view; property: "opacity" }   // appear at once
                 ParallelAnimation {
-                    NumberAnimation { target: silde; property: "opacity"; duration: 50 }
+                    NumberAnimation { target: view; property: "opacity"; duration: 50 }
                     NumberAnimation {
                         target: slide; property: "y"
                         from: view.distance // always enter from below
@@ -59,7 +59,7 @@ Item {
                         to: -view.distance   // leave through the top
                         duration: view.duration; easing.type: Easing.OutCubic
                     }
-                    NumberAnimation { target: silde; property: "opacity"; duration: 50 }
+                    NumberAnimation { target: view; property: "opacity"; duration: 50 }
                 }
                 PropertyAction { target: view; property: "opacity" }   // hide
                 PropertyAction { target: slide; property: "y" }        // back below
