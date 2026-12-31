@@ -39,13 +39,9 @@ Board {
             Theme.select(theme.name)
     }
 
-    // The parent is BoardPager's Loader, which is the PathView delegate
-    readonly property bool current: parent ? parent.PathView.isCurrentItem : false
-    // Asks Island for the keyboard while this page is shown
-    readonly property bool wantsKeyboard: true
-
-    // Reset only when swiped to: the pager also creates off-screen pages
-    onCurrentChanged: if (current) Qt.callLater(page.reset)
+    // Runs on creation and on every reopen
+    Component.onCompleted: Qt.callLater(page.reset)
+    onEnabledChanged: if (enabled) Qt.callLater(page.reset)
     // Themes load one by one; start on the one in use
     onResultsChanged: if (input.text === "") Qt.callLater(page.selectActive)
 
