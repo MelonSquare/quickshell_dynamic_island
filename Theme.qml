@@ -51,7 +51,7 @@ Singleton {
                         "yellow color", "red color", "green color"]
         const missing = needed.filter(key => !c[key])
         if (missing.length > 0) {
-            console.warn(`theme ${name}: missing ${missing.join(", ")}`)
+            console.warn(`theme ${label}: missing ${missing.join(", ")}`)
             return null
         }
         const bg = c["background"]
@@ -73,7 +73,13 @@ Singleton {
         return roles
     }
 
+    function select(theme: string): void {
+        name = theme    // applies right away
+        settings.setText(JSON.stringify({ theme: theme }, null, 4) + "\n")
+    }
+
     FileView {
+        id: settings
         path: Qt.resolvedUrl("./theme.json")
         watchChanges: true
         onFileChanged: reload()
@@ -90,7 +96,7 @@ Singleton {
         path: Qt.resolvedUrl("./themes/" + root.name + ".theme")
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: root.loaded = root.convert(text())
+        onLoaded: root.loaded = root.convert(text(), root.name)
         onLoadFailed: root.loaded = null
     }
 

@@ -14,6 +14,7 @@ Scope {
     property string notificationScreen: ""
     property string launcherScreen: ""
     property string wallpaperScreen: ""
+    property string themeScreen: ""
     onExpandedChanged: if (expanded) closePages()
 
     // +1 = next board, -1 = previous board
@@ -32,6 +33,7 @@ Scope {
         notificationScreen = ""
         launcherScreen = ""
         wallpaperScreen = ""
+        themeScreen = ""
     }
 
     // Opens on the focused output only, so one surface takes the keyboard
@@ -72,6 +74,15 @@ Scope {
         }
     }
 
+    function toggleTheme(): void {
+        const open = themeScreen === ""
+        closePages()
+        if (open) {
+            expanded = false
+            themeScreen = focusedScreen()
+        }
+    }
+
     Connections {
         target: NiriState
         function onFocusMoved(): void {
@@ -98,6 +109,7 @@ Scope {
         function dnd(): void { NotificationState.toggleDnd() }
         function launcher(): void { root.toggleLauncher() }
         function wallpaper(): void { root.toggleWallpaper() }
+        function theme(): void { root.toggleTheme() }
         function next(): void { if (root.expanded) root.boardStep(1) }
         function previous(): void { if (root.expanded) root.boardStep(-1) }
     }
@@ -118,7 +130,8 @@ Scope {
                                            && NotificationState.popupScreen === modelData.name
                                            && !pageHere && !root.expanded
             readonly property bool wallpaperHere: root.wallpaperScreen === modelData.name
-            readonly property bool pageHere: clipboardHere || centerHere || launcherHere || wallpaperHere
+            readonly property bool themeHere: root.themeScreen === modelData.name
+            readonly property bool pageHere: clipboardHere || centerHere || launcherHere || wallpaperHere || themeHere
             // Hovering the popup pauses its timeout
             readonly property bool holdingPopup: popupHere && pill.hovered
             onHoldingPopupChanged: NotificationState.hold(holdingPopup)
@@ -127,10 +140,12 @@ Scope {
             onCenterHereChanged: resizeTimer.restart()
             onLauncherHereChanged: resizeTimer.restart()
             onWallpaperHereChanged: resizeTimer.restart()
+            onThemeHereChanged: resizeTimer.restart()
 
             // Typing needs the keyboard. Overlay keeps pages visible over fullscreen.
-            WlrLayershell.keyboardFocus: clipboardHere || launcherHere || wallpaperHere
-                                       ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus:
+            clipboardHere || launcherHere || wallpaperHere || themeHere
+            ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
             // tray-related things
@@ -179,7 +194,8 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 // Decides what the island shows. Add new conditions here.
-                current: island.wallpaperHere ? wallpaperView
+                current: island.themeHere ? themeView
+                       : island.wallpaperHere ? wallpaperView
                        : island.launcherHere ? launcherView
                        : island.clipboardHere ? clipboardView
                        : island.centerHere ? centerView
@@ -342,6 +358,24 @@ Scope {
                         }
                         onImplicitHeightChanged: resizeTimer.restart()
                     }
+                }
+
+                IslandView {
+                        id: themeView
+                        reservedWidth: 483
+                        reservedHeight: 460
+                        anchors.centerIn: undefined
+                        anchors.top: parent.top
+                        anchors.topMargin: 7
+                        anchors.horizontalCenter: parent.horizontalCenter
+
+                        Loader {
+                            active: island.themeHere || themeView.visible
+                            sourceComponent: ThemePage {
+                                onCloseRequested: root.themeScreen = ""
+                            }
+                            onImplicitHeightChanged: resizeTimer.restart()
+                        }
                 }
             }
 
