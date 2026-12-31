@@ -12,6 +12,7 @@ Scope {
     // Output showing the clipboard or notification page, "" when closed
     property string clipboardScreen: ""
     property string notificationScreen: ""
+    property string launcherScreen: ""
     onExpandedChanged: if (expanded) closePages()
 
     // +1 = next board, -1 = previous board
@@ -28,6 +29,7 @@ Scope {
     function closePages(): void {
         clipboardScreen = ""
         notificationScreen = ""
+        launcherScreen = ""
     }
 
     // Opens on the focused output only, so one surface takes the keyboard
@@ -47,6 +49,15 @@ Scope {
             expanded = false
             NotificationState.hidePopup()
             notificationScreen = focusedScreen()
+        }
+    }
+
+    function toggleLauncher() : void {
+        const open = launcherScreen === ""
+        closePages()
+        if (open) {
+            expanded = false
+            launcherScreen = focusedScreen()
         }
     }
 
@@ -74,6 +85,7 @@ Scope {
         function clipboard(): void { root.toggleClipboard() }
         function notifications(): void { root.toggleNotifications() }
         function dnd(): void { NotificationState.toggleDnd() }
+        function launcher(): void { root.toggleLauncher() }
         function next(): void { if (root.expanded) root.boardStep(1) }
         function previous(): void { if (root.expanded) root.boardStep(-1) }
     }
@@ -89,7 +101,8 @@ Scope {
 
             readonly property bool clipboardHere: root.clipboardScreen === modelData.name
             readonly property bool centerHere: root.notificationScreen === modelData.name
-            readonly property bool pageHere: clipboardHere || centerHere
+            readonly property bool launcherHere: root.launcherScreen === modelData.name
+            readonly property bool pageHere: clipboardHere || centerHere || launcherHere
             readonly property bool popupHere: NotificationState.popup !== null
                                            && NotificationState.popupScreen === modelData.name
                                            && !pageHere && !root.expanded
@@ -99,10 +112,11 @@ Scope {
 
             onClipboardHereChanged: resizeTimer.restart()
             onCenterHereChanged: resizeTimer.restart()
+            onLauncherHereChanged: resizeTimer.restart()
 
             // Typing needs the keyboard. Overlay keeps pages visible over fullscreen.
-            WlrLayershell.keyboardFocus: clipboardHere ? WlrKeyboardFocus.Exclusive
-                                                       : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: clipboardHere || launcherHere
+                                       ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
             color: "transparent"
@@ -132,7 +146,8 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 // Decides what the island shows. Add new conditions here.
-                current: island.clipboardHere ? clipboardView
+                current: island.launcherHere ? launcherView
+                       : island.clipboardHere ? clipboardView
                        : island.centerHere ? centerView
                        : root.expanded ? boardView
                        : island.popupHere ? popupView
@@ -261,6 +276,24 @@ Scope {
                     Loader {
                         active: island.centerHere || centerView.visible
                         sourceComponent: NotificationPage {}
+                        onImplicitHeightChanged: resizeTimer.restart()
+                    }
+                }
+
+                IslandView {
+                    id: launcherView
+                    reservedWidth: 483
+                    reservedHeight: 460
+                    anchors.centerIn: undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: 7
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    Loader {
+                        active: island.launcherHere || launcherView.visible
+                        sourceComponent: AppLauncherPage {
+                            onCloseRequested: root.launcherScreen = ""
+                        }
                         onImplicitHeightChanged: resizeTimer.restart()
                     }
                 }
