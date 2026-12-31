@@ -77,7 +77,6 @@ Board {
             height: 36
             radius: 12
             color: "#1e1e2e"
-            border { width: 1; color: input.activeFocus ? "#89b4fa" : "#313244" }
 
             Text {
                 id: searchIcon

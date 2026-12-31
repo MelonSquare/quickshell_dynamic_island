@@ -36,9 +36,7 @@ Rectangle {
     // Compact rows share one height, so the list can fit whole rows
     implicitHeight: compact ? 68 : column.implicitHeight + endPad * 2
     radius: 12
-    color: compact ? "#1e1e2e" : "transparent"
-    border.width: compact && notif?.urgency === 2 ? 1 : 0   // 2 = critical
-    border.color: "#f38ba8"
+    color: !compact ? "transparent" : notif?.urgency === 2 ? "#3b2531" : "#1e1e2e"
 
     MouseArea {
         anchors.fill: parent

@@ -17,9 +17,8 @@ Rectangle {
 
     implicitHeight: 52
     radius: 10
-    color: area.containsMouse ? "#262637" : "#1e1e2e"
-    border.width: 1
-    border.color: isFocused ? "#89b4fa" : "transparent"
+    color: isFocused ? "#313244" : area.containsMouse ? "#262637" : "#1e1e2e"
+    Behavior on color { ColorAnimation { duration: 100 } }
 
     // Left-aligned, so icons and names line up from row to row
     Row {
@@ -35,7 +34,7 @@ Rectangle {
             width: 36
             height: 36
             radius: 8
-            color: "#313244"
+            color: root.isFocused ? "#45475a" : "#313244"
 
             Image {
                 id: picture

@@ -27,13 +27,22 @@ Rectangle {
 
     implicitHeight: 56
     radius: 10
-    color: "#1e1e2e"
-    border.width: 1
-    border.color: isFocused ? "#89b4fa" : "transparent"
+    color: isFocused ? "#313244" : "#1e1e2e"
+    Behavior on color { ColorAnimation { duration: 100 } }
 
     MouseArea {
         anchors.fill: parent
         onClicked: root.selected()
+    }
+
+    // Accent bar on the focused row
+    Rectangle {
+        anchors { left: parent.left; leftMargin: 3; verticalCenter: parent.verticalCenter }
+        width: 3
+        height: 24
+        radius: 1.5
+        color: "#89b4fa"
+        visible: root.isFocused
     }
 
     // Clips the thumbnail to the rounded corners
@@ -43,7 +52,8 @@ Rectangle {
         width: 36
         height: 36
         radius: 6
-        color: root.type === "Color" ? root.qmlColor(root.content) : "#313244"
+        color: root.type === "Color" ? root.qmlColor(root.content)
+             : root.isFocused ? "#45475a" : "#313244"
 
         Text {
             anchors.centerIn: parent
