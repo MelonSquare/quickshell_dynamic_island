@@ -9,9 +9,10 @@ Scope {
     // Whether the board is open. Lives here so IPC can reach it.
     property bool expanded: false
 
-    // Output showing the clipboard, "" when closed
+    // Output showing the clipboard or notification page, "" when closed
     property string clipboardScreen: ""
-    onExpandedChanged: if (expanded) clipboardScreen = ""
+    property string notificationScreen: ""
+    onExpandedChanged: if (expanded) closePages()
 
     // +1 = next board, -1 = previous board
     signal boardStep(int step)
@@ -19,15 +20,34 @@ Scope {
     // True for a moment after focus moves
     property bool peeking: false
 
+    function focusedScreen(): string {
+        return NiriState.workspaces.find(w => w.focused)?.output
+            ?? Quickshell.screens[0].name
+    }
+
+    function closePages(): void {
+        clipboardScreen = ""
+        notificationScreen = ""
+    }
+
     // Opens on the focused output only, so one surface takes the keyboard
     function toggleClipboard(): void {
-        if (clipboardScreen !== "") {
-            clipboardScreen = ""
-            return
+        const open = clipboardScreen === ""
+        closePages()
+        if (open) {
+            expanded = false
+            clipboardScreen = focusedScreen()
         }
-        expanded = false
-        clipboardScreen = NiriState.workspaces.find(w => w.focused)?.output
-                       ?? Quickshell.screens[0].name
+    }
+
+    function toggleNotifications(): void {
+        const open = notificationScreen === ""
+        closePages()
+        if (open) {
+            expanded = false
+            NotificationState.hidePopup()
+            notificationScreen = focusedScreen()
+        }
     }
 
     Connections {
@@ -50,8 +70,10 @@ Scope {
 
         function toggle(): void { root.expanded = !root.expanded }
         function open(): void { root.expanded = true }
-        function close(): void { root.expanded = false; root.clipboardScreen = "" }
+        function close(): void { root.expanded = false; root.closePages() }
         function clipboard(): void { root.toggleClipboard() }
+        function notifications(): void { root.toggleNotifications() }
+        function dnd(): void { NotificationState.toggleDnd() }
         function next(): void { if (root.expanded) root.boardStep(1) }
         function previous(): void { if (root.expanded) root.boardStep(-1) }
     }
@@ -66,12 +88,22 @@ Scope {
             // visible: modelData.name === "DP-1"
 
             readonly property bool clipboardHere: root.clipboardScreen === modelData.name
-            onClipboardHereChanged: resizeTimer.restart()
+            readonly property bool centerHere: root.notificationScreen === modelData.name
+            readonly property bool pageHere: clipboardHere || centerHere
+            readonly property bool popupHere: NotificationState.popup !== null
+                                           && NotificationState.popupScreen === modelData.name
+                                           && !pageHere && !root.expanded
+            // Hovering the popup pauses its timeout
+            readonly property bool holdingPopup: popupHere && pill.hovered
+            onHoldingPopupChanged: NotificationState.hold(holdingPopup)
 
-            // Typing needs the keyboard. Overlay keeps it visible over fullscreen.
+            onClipboardHereChanged: resizeTimer.restart()
+            onCenterHereChanged: resizeTimer.restart()
+
+            // Typing needs the keyboard. Overlay keeps pages visible over fullscreen.
             WlrLayershell.keyboardFocus: clipboardHere ? WlrKeyboardFocus.Exclusive
                                                        : WlrKeyboardFocus.None
-            WlrLayershell.layer: clipboardHere ? WlrLayer.Overlay : WlrLayer.Top
+            WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
             color: "transparent"
             // Fits the largest view and never resizes on hover.
@@ -101,7 +133,9 @@ Scope {
 
                 // Decides what the island shows. Add new conditions here.
                 current: island.clipboardHere ? clipboardView
+                       : island.centerHere ? centerView
                        : root.expanded ? boardView
+                       : island.popupHere ? popupView
                        : root.peeking ? workspaceView
                        : hovered ? dateView
                        : timeView
@@ -111,7 +145,7 @@ Scope {
                 onHoveredChanged: {
                     if (hovered)
                         leaveTimer.stop()
-                    else if (root.expanded || island.clipboardHere)
+                    else if (root.expanded || island.pageHere)
                         leaveTimer.restart()
                 }
 
@@ -121,8 +155,8 @@ Scope {
                     onTriggered: {
                         if (resizeTimer.running)
                             return
-                        if (island.clipboardHere)
-                            root.clipboardScreen = ""
+                        if (island.pageHere)
+                            root.closePages()
                         else if (!pager.busy)
                             root.expanded = false
                     }
@@ -133,18 +167,20 @@ Scope {
                     interval: 400
                 }
 
-                // Left click opens the board
+                // Left click opens the board (not while a popup is up)
                 TapHandler {
-                    enabled: !root.expanded && !island.clipboardHere
+                    enabled: !root.expanded && !island.pageHere && !island.popupHere
                     onTapped: root.expanded = true
                 }
-                // Right click closes it
+                // Right click closes whatever is open
                 TapHandler {
-                    enabled: root.expanded || island.clipboardHere
+                    enabled: root.expanded || island.pageHere || island.popupHere
                     acceptedButtons: Qt.RightButton
                     onTapped: {
+                        if (island.popupHere)
+                            NotificationState.hidePopup()
                         root.expanded = false
-                        root.clipboardScreen = ""
+                        root.closePages()
                     }
                 }
 
@@ -164,12 +200,17 @@ Scope {
                 }
 
                 IslandView {
+                    id: popupView
+                    NotificationBubble { notif: NotificationState.popup }
+                }
+
+                IslandView {
                     id: boardView
                     reservedWidth: pager.maxPageWidth
                     reservedHeight: pager.maxPageHeight
                     anchors.centerIn: undefined
                     anchors.top: parent.top
-                    anchors.topMargin: 6.5
+                    anchors.topMargin: 7   // whole pixels keep text sharp
                     anchors.horizontalCenter: parent.horizontalCenter
                     BoardPager {
                         id: pager
@@ -190,7 +231,7 @@ Scope {
                     reservedHeight: 460
                     anchors.centerIn: undefined
                     anchors.top: parent.top
-                    anchors.topMargin: 7
+                    anchors.topMargin: 7   // whole pixels keep text sharp
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     // Unloaded once the close fade has finished
@@ -200,6 +241,22 @@ Scope {
                             onCloseRequested: root.clipboardScreen = ""
                         }
                         // A shrinking list must not count as the pointer leaving
+                        onImplicitHeightChanged: resizeTimer.restart()
+                    }
+                }
+
+                IslandView {
+                    id: centerView
+                    reservedWidth: 483
+                    reservedHeight: 400
+                    anchors.centerIn: undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: 7   // whole pixels keep text sharp
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    Loader {
+                        active: island.centerHere || centerView.visible
+                        sourceComponent: NotificationPage {}
                         onImplicitHeightChanged: resizeTimer.restart()
                     }
                 }

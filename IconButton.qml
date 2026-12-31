@@ -5,6 +5,7 @@ Rectangle {
     id: button
 
     property string icon
+    property color iconColor: "#cdd6f4"
     property bool confirm: false
     property bool armed: false
     signal clicked
@@ -18,7 +19,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: button.icon
-        color: "#cdd6f4"
+        color: button.iconColor
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14
         opacity: button.armed ? 0 : 1
