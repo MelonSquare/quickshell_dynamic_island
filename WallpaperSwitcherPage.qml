@@ -5,13 +5,9 @@ import QtQuick
 Board {
     id: page
     topPadding: 10
+    implicitWidth: 800   // wider than the 483 px board pages
 
     signal closeRequested
-
-    // The parent is BoardPager's Loader, which is the PathView delegate
-    readonly property bool current: parent ? parent.PathView.isCurrentItem : true
-    // On screen and selected; the window takes the keyboard while this is true
-    readonly property bool wantsKeyboard: current && visible && enabled
 
     readonly property var results: {
         const query = input.text.toLowerCase()
@@ -36,12 +32,9 @@ Board {
             Wallpapers.apply(selected)
     }
 
-    onWantsKeyboardChanged: {
-        if (wantsKeyboard)
-            Qt.callLater(page.reset)
-        else
-            input.focus = false
-    }
+    // Same pattern as AppLauncherPage
+    Component.onCompleted: Qt.callLater(page.reset)
+    onEnabledChanged: if (enabled) Qt.callLater(page.reset)
 
     Column {
         width: parent.width
@@ -97,18 +90,18 @@ Board {
         // Carousel
         Item {
             width: parent.width
-            height: 135
+            height: 252
 
             ListView {
                 id: list
 
-                readonly property int itemWidth: 240   // 16:9
-                readonly property int itemHeight: 135
+                readonly property int itemWidth: 448   // 16:9
+                readonly property int itemHeight: 252
 
                 anchors.fill: parent
                 orientation: ListView.Horizontal
                 clip: true
-                // Dragging stays with BoardPager; use click, wheel or arrows here
+                // Move with arrows, wheel or click; no dragging
                 interactive: false
 
                 // Keeps the current item in the middle and slides to it
@@ -147,7 +140,7 @@ Board {
                         Image {
                             anchors.fill: parent
                             source: Wallpapers.url(entry.modelData)
-                            sourceSize: Qt.size(480, 270)   // thumbnail, not full size
+                            sourceSize: Qt.size(896, 504)   // thumbnail, not full size
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
