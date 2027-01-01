@@ -14,7 +14,7 @@ Singleton {
     property bool failed: false
     readonly property bool checking: pam.active
     property bool leaving: false      // unlocked, exit animation running
-    readonly property int exitDuration: 350
+    readonly property int exitDuration: 450
 
     // Desktop snapshots for the transitions: tmpfs, private, removed on unlock
     readonly property string shotDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-lock"
