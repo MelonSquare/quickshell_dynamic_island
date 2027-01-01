@@ -30,8 +30,13 @@ Singleton {
     }
 
     function scan(): void {
-        if (directory !== "" && !finder.running)
-            finder.running = true
+        if (directory === "" || finder.running)
+            return
+        finder.command = ["find", "-L", directory, "-maxdepth", "1", "-type", "f",
+                        "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg",
+                        "-o", "-iname", "*.png", "-o", "-iname", "*.webp",
+                        "-o", "-iname", "*.gif", ")"]
+        finder.running = true
     }
 
     // Same output as `niri msg focused-output`, taken from the live niri state
@@ -50,10 +55,6 @@ Singleton {
 
     Process {
         id: finder
-        command: ["find", "-L", root.directory, "-maxdepth", "1", "-type", "f",
-                  "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg",
-                  "-o", "-iname", "*.png", "-o", "-iname", "*.webp",
-                  "-o", "-iname", "*.gif", ")"]
         stdout: StdioCollector {
             onStreamFinished: root.files = text.split("\n")
                                                .filter(line => line !== "")
