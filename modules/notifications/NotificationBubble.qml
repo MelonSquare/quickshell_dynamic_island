@@ -109,8 +109,8 @@ Rectangle {
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: Theme.text
-                    font.pixelSize: bubble.compact ? 12 : 14
-                    font.bold: true
+                    font.pixelSize: bubble.compact ? 13 : 14
+                    font.weight: Font.DemiBold
                 }
                 Text {
                     width: parent.width
