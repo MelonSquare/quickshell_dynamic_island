@@ -160,7 +160,7 @@ WlSessionLockSurface {
                     }
                 }
 
-                // Master key for testing. Set "panicButton": false in lock.json after.
+                // Master key for testing. Set "panicButton": false in settings.json after.
                 Rectangle {
                     visible: LockState.panicButton
                     anchors { top: parent.top; left: parent.left; margins: 16 }

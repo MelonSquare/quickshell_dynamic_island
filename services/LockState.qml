@@ -4,8 +4,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
 import QtQuick
+import qs.common
 
-// Lock state, password and PAM, shared by every screen. Settings: lock.json
+// Lock state, password and PAM, shared by every screen. Settings: settings.json ("lock")
 Singleton {
     id: root
 
@@ -19,10 +20,12 @@ Singleton {
     // Desktop snapshots for the transitions: tmpfs, private, removed on unlock
     readonly property string shotDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-lock"
 
-    // From lock.json
-    property string background: ""
-    property var outputs: []          // preferred main outputs, in order
-    property bool panicButton: true   // unlocks WITHOUT a password
+    // From settings.json
+    readonly property var prefs: Settings.values.lock ?? {}
+    readonly property string background: prefs.background
+        ? Wallpapers.expand(prefs.background) : ""
+    readonly property var outputs: prefs.outputs ?? []   // preferred main outputs, in order
+    readonly property bool panicButton: prefs.panicButton ?? true   // unlocks WITHOUT a password
 
     // The first listed output that is plugged in, else the first screen
     readonly property string mainOutput: {
@@ -111,22 +114,5 @@ Singleton {
             }
         }
         onError: error => console.warn("lock: pam error", error)
-    }
-
-    FileView {
-        path: Quickshell.shellPath("config/lock.json")
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                const config = JSON.parse(text())
-                root.background = config.background
-                    ? Wallpapers.expand(config.background) : ""
-                root.outputs = config.outputs ?? []
-                root.panicButton = config.panicButton ?? true
-            } catch (error) {
-                console.warn("lock.json:", error)
-            }
-        }
     }
 }

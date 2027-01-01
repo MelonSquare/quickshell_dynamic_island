@@ -4,13 +4,14 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Every color of the shell. theme.json picks a file in themes/.
+// Every color of the shell. The theme switcher picks a file in themes/.
 // Theme files use the names on material-theme.com/docs/reference/color-palette
 // A "Shell <role>: #hex" line overrides one role below.
 Singleton {
     id: root
 
-    property string name: "catppuccin-mocha"
+    readonly property string defaultName: "catppuccin-mocha"
+    property string name: defaultName
     property var loaded: null   // palette from a theme file
 
     // Safety copy of catppuccin-mocha, used until a theme file loads
@@ -75,21 +76,22 @@ Singleton {
 
     function select(theme: string): void {
         name = theme    // applies right away
-        settings.setText(JSON.stringify({ theme: theme }, null, 4) + "\n")
+        saved.setText(JSON.stringify({ theme: theme }) + "\n")
     }
 
+    // The choice is state, not configuration: ~/.local/state/quickshell/...
     FileView {
-        id: settings
-        path: Quickshell.shellPath("config/theme.json")
-        watchChanges: true
-        onFileChanged: reload()
+        id: saved
+        path: Quickshell.statePath("theme.json")
+        printErrors: false   // missing until a theme is first picked
         onLoaded: {
             try {
-                root.name = JSON.parse(text()).theme || "catppuccin-mocha"
+                root.name = JSON.parse(text()).theme || root.defaultName
             } catch (error) {
                 console.warn("theme.json:", error)
             }
         }
+        onSaveFailed: error => console.warn("theme.json:", FileViewError.toString(error))
     }
 
     FileView {

@@ -1,9 +1,9 @@
 pragma Singleton
 
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.SystemTray
 import QtQuick
+import qs.common
 
 // Tray entries and their side of the pill, shared by every screen
 Singleton {
@@ -12,10 +12,9 @@ Singleton {
     property var left: []    // index 0 is closest to the pill
     property var right: []
 
-    // From tray.json
+    // From settings.json ("tray")
     property var hidden: []
     property var icons: ({})
-    property bool configured: false
 
     // Lower-cased names an item can be matched by
     function keys(id: string, title: string): var {
@@ -28,7 +27,7 @@ Singleton {
     }
 
     function sync(): void {
-        if (!configured)
+        if (!Settings.ready)
             return
         const wanted = SystemTray.items.values.filter(
             item => !keys(item.id, item.title).some(k => hidden.includes(k)))
@@ -82,21 +81,17 @@ Singleton {
         entry.destroy()
     }
 
-    function load(content: string): void {
-        try {
-            const config = JSON.parse(content)
-            const table = {}
-            for (const [key, value] of Object.entries(config.icons ?? {}))
-                table[key.toLowerCase()] = value
-            icons = table
-            hidden = (config.hidden ?? []).map(name => name.toLowerCase())
-        } catch (error) {
-            // Keep the last good settings while the file is broken
-            console.warn("tray.json:", error)
-        }
-        configured = true
+    function applySettings(): void {
+        const config = Settings.values.tray ?? {}
+        const table = {}
+        for (const [key, value] of Object.entries(config.icons ?? {}))
+            table[key.toLowerCase()] = value
+        icons = table
+        hidden = (config.hidden ?? []).map(name => name.toLowerCase())
         sync()
     }
+
+    Component.onCompleted: if (Settings.ready) applySettings()
 
     Component {
         id: entryComponent
@@ -120,15 +115,10 @@ Singleton {
         }
     }
 
-    FileView {
-        path: Quickshell.shellPath("config/tray.json")
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.load(text())
-        onLoadFailed: {
-            root.configured = true
-            root.sync()
-        }
+    Connections {
+        target: Settings
+        function onValuesChanged(): void { if (Settings.ready) root.applySettings() }
+        function onReadyChanged(): void { root.applySettings() }
     }
 
     Connections {

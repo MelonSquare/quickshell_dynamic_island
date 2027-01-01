@@ -72,7 +72,7 @@ Rectangle {
             font.pixelSize: Math.round(button.height * 0.55)
         }
 
-        // Apps without a glyph in tray.json keep their own icon
+        // Apps without a glyph in settings.json keep their own icon
         IconImage {
             anchors.centerIn: parent
             visible: (button.entry?.glyph ?? "") === ""

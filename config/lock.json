@@ -1,5 +1,0 @@
-{
-    "background": "~/Pictures/Wallpaper/wallhaven-nixos.png",
-    "outputs": ["DP-1", "eDP-1"],
-    "panicButton": true
-}

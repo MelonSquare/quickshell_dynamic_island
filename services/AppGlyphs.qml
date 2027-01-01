@@ -1,36 +1,22 @@
 pragma Singleton
 
 import Quickshell
-import Quickshell.Io
 import QtQuick
+import qs.common
 
-// App ID -> Nerd Font glyph, read from config/icons.json
+// App ID -> Nerd Font glyph, set in settings.json ("appIcons")
 Singleton {
     id: root
 
-    property var table: ({})
+    readonly property var table: {
+        const map = {}
+        for (const [key, value] of Object.entries(Settings.values.appIcons ?? {}))
+            map[key.toLowerCase()] = value
+        return map
+    }
 
     // App IDs are matched without regard to case
     function glyph(appId: string): string {
         return table[appId.toLowerCase()] ?? table["default"] ?? "\uf2d0"
-    }
-
-    function load(content: string): void {
-        try {
-            const map = {}
-            for (const [key, value] of Object.entries(JSON.parse(content)))
-                map[key.toLowerCase()] = value
-            table = map
-        } catch (error) {
-            // Keep the last good table while the file is broken
-            console.warn("icons.json:", error)
-        }
-    }
-
-    FileView {
-        path: Quickshell.shellPath("config/icons.json")
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.load(text())
     }
 }

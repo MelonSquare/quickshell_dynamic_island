@@ -3,13 +3,16 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.common
 
-// Wallpaper list and the awww call. The directory comes from wallpaper.json.
+// Wallpaper list and the awww call. The directory comes from settings.json.
 Singleton {
     id: root
 
     readonly property string defaultDirectory: "~/Pictures/Wallpaper"
-    property string directory: ""   // empty until the settings are read
+    // Empty until the settings are read
+    readonly property string directory: Settings.ready
+        ? expand(Settings.values.wallpaper?.directory || defaultDirectory) : ""
     property var files: []          // full paths, sorted by name
 
     // QML doesn't expand "~", so do it here
@@ -42,25 +45,8 @@ Singleton {
         Quickshell.execDetached(["awww", "img", "-o", output, path])
     }
 
-    function load(content: string): void {
-        let dir = defaultDirectory
-        try {
-            dir = JSON.parse(content).directory || defaultDirectory
-        } catch (error) {
-            console.warn("wallpaper.json:", error)
-        }
-        directory = expand(dir)
-    }
-
     onDirectoryChanged: scan()
-
-    FileView {
-        path: Quickshell.shellPath("config/wallpaper.json")
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.load(text())
-        onLoadFailed: root.directory = root.expand(root.defaultDirectory)
-    }
+    Component.onCompleted: scan()
 
     Process {
         id: finder

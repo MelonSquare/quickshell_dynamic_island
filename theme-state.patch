@@ -1,0 +1,109 @@
+diff --git a/common/Settings.qml b/common/Settings.qml
+index 46d0940..9eb44d9 100644
+--- a/common/Settings.qml
++++ b/common/Settings.qml
+@@ -4,47 +4,28 @@ import Quickshell
+ import Quickshell.Io
+ import QtQuick
+ 
+-// Every user setting, from settings.json next to shell.qml
++// Hand-edited settings, from settings.json next to shell.qml. Never written.
+ Singleton {
+     id: root
+ 
+     property var values: ({})
+     property bool ready: false      // the first read has finished
+-    property bool writable: false   // never overwrite a file we couldn't read
+-
+-    // Applies right away; saved only if the file is readable
+-    function setTheme(theme: string): void {
+-        const next = Object.assign({}, values, { theme: theme })
+-        values = next
+-        if (writable)
+-            file.setText(format(next))
+-    }
+-
+-    // Keeps Nerd Font glyphs written as \uXXXX, so they stay readable
+-    function format(value: var): string {
+-        return JSON.stringify(value, null, 4).replace(/[\ue000-\uf8ff\ud800-\udfff]/g,
+-            c => "\\u" + c.charCodeAt(0).toString(16)) + "\n"
+-    }
+ 
+     FileView {
+-        id: file
+         path: Quickshell.shellPath("settings.json")
+         watchChanges: true
+         onFileChanged: reload()
+         onLoaded: {
+             try {
+                 root.values = JSON.parse(text()) ?? {}
+-                root.writable = true
+             } catch (error) {
+                 // Keep the last good settings while the file is broken
+                 console.warn("settings.json:", error)
+-                root.writable = false
+             }
+             root.ready = true
+         }
+         onLoadFailed: error => {
+             console.warn("settings.json:", FileViewError.toString(error))
+-            root.writable = error === FileViewError.FileNotFound
+             root.ready = true
+         }
+     }
+diff --git a/common/Theme.qml b/common/Theme.qml
+index f3af38b..a17bf78 100644
+--- a/common/Theme.qml
++++ b/common/Theme.qml
+@@ -4,13 +4,14 @@ import Quickshell
+ import Quickshell.Io
+ import QtQuick
+ 
+-// Every color of the shell. settings.json picks a file in themes/.
++// Every color of the shell. The theme switcher picks a file in themes/.
+ // Theme files use the names on material-theme.com/docs/reference/color-palette
+ // A "Shell <role>: #hex" line overrides one role below.
+ Singleton {
+     id: root
+ 
+-    readonly property string name: Settings.values.theme || "catppuccin-mocha"
++    readonly property string defaultName: "catppuccin-mocha"
++    property string name: defaultName
+     property var loaded: null   // palette from a theme file
+ 
+     // Safety copy of catppuccin-mocha, used until a theme file loads
+@@ -74,7 +75,23 @@ Singleton {
+     }
+ 
+     function select(theme: string): void {
+-        Settings.setTheme(theme)
++        name = theme    // applies right away
++        saved.setText(JSON.stringify({ theme: theme }) + "\n")
++    }
++
++    // The choice is state, not configuration: ~/.local/state/quickshell/...
++    FileView {
++        id: saved
++        path: Quickshell.statePath("theme.json")
++        printErrors: false   // missing until a theme is first picked
++        onLoaded: {
++            try {
++                root.name = JSON.parse(text()).theme || root.defaultName
++            } catch (error) {
++                console.warn("theme.json:", error)
++            }
++        }
++        onSaveFailed: error => console.warn("theme.json:", FileViewError.toString(error))
+     }
+ 
+     FileView {
+diff --git a/settings.json b/settings.json
+index d8abaa6..e325443 100644
+--- a/settings.json
++++ b/settings.json
+@@ -1,5 +1,4 @@
+ {
+-    "theme": "catppuccin-mocha",
+     "appIcons": {
+         "default": "\uf2d0",
+         "com.mitchellh.ghostty": "\uf120",
