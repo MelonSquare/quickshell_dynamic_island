@@ -28,6 +28,7 @@ Scope {
 
     // +1 = next board, -1 = previous board
     signal boardStep(int step)
+    signal showTimer
 
     // True for a moment after focus moves
     property bool peeking: false
@@ -104,6 +105,14 @@ Scope {
         target: LockState
         function onLockedChanged(): void {
             if (LockState.locked) { root.expanded = false; root.closePages() }
+        }
+    }
+
+    Connections {
+        target: TrayState
+        function onTimerRequested(): void {
+            root.expanded = true
+            root.showTimer()
         }
     }
 
@@ -300,6 +309,10 @@ Scope {
                         Connections {
                             target: root
                             function onBoardStep(step: int): void { pager.step(step) }
+                            function onShowTimer(): void {
+                                pager.showTimer()
+                                resizeTimer.restart()
+                            }
                         }
                     }
                 }

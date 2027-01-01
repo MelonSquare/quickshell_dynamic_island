@@ -16,6 +16,8 @@ Singleton {
     property var hidden: []
     property var icons: ({})
 
+    signal timerRequested
+
     // Lower-cased names an item can be matched by
     function keys(id: string, title: string): var {
         return [id, title].map(s => s.toLowerCase()).filter(s => s !== "")

@@ -28,6 +28,12 @@ Item {
             pages.decrementCurrentIndex()
     }
 
+    function showTimer(): void {
+        const i = pages.model.indexOf(timerPage)
+        pages.currentIndex = i
+        pages.positionViewAtIndex(i, PathView.Center)
+    }
+
     PathView {
         id: pages
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }

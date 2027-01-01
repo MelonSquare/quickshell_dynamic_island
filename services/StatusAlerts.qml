@@ -39,6 +39,7 @@ Singleton {
         batteryLow && { key: "status-battery", glyph: "\uf243" },           // nf-fa-battery_quarter
         bluetoothLow && { key: "status-bluetooth", glyph: "\udb80\udcaf" }, // nf-md-bluetooth
         offline && offlineLongEnough
-            && { key: "status-network", glyph: "\udb81\uddaa" }             // nf-md-wifi_off
+            && { key: "status-network", glyph: "\udb81\uddaa" },             // nf-md-wifi_off
+        CountdownState.active && { key: "status-timer", glyph: "\uea75" }
     ].filter(Boolean)
 }

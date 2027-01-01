@@ -12,6 +12,8 @@ Singleton {
     property bool paused: false
     property int remaining: 0       // seconds
     property real endTime: 0        // epoch ms
+    property int total: 0           // seconds
+    property real progress: 0       // 1 = full, 0 = done
 
     readonly property string sound: {
         const path = Settings.values.timer?.sound ?? "sounds/06_airhorne.wav"
@@ -26,6 +28,8 @@ Singleton {
             return
         remaining = seconds
         endTime = Date.now() + seconds * 1000
+        total = seconds
+        progress = 1
         paused = false
         active = true
     }
@@ -40,6 +44,7 @@ Singleton {
         active = false
         paused = false
         remaining = 0
+        progress = 0
     }
 
     Timer {
@@ -47,6 +52,7 @@ Singleton {
         repeat: true
         running: root.active && !root.paused
         onTriggered: {
+            root.progress = Math.max(0, (root.endTime - Date.now())) / (root.total * 1000)
             root.remaining = Math.max(0, Math.ceil((root.endTime - Date.now()) / 1000))
             if (root.remaining === 0) {
                 root.cancel()

@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Shapes
 import qs.common
 import qs.services
 
@@ -11,6 +12,7 @@ Rectangle {
     required property var entry
     readonly property var item: entry?.item ?? null
     readonly property bool leaving: entry?.leaving ?? false
+    readonly property bool isTimer: entry?.statusKey === "status-timer"
 
     radius: width / 2
     color: Theme.base   // same as IslandPill
@@ -67,7 +69,8 @@ Rectangle {
             visible: text !== ""
             text: button.entry?.glyph ?? ""
             // Red marks a status warning
-            color: button.entry?.statusKey ? Theme.danger : Theme.text
+            color: button.isTimer ? Theme.accent
+                 : button.entry?.statusKey ? Theme.danger : Theme.text
             font.family: "Symbols Nerd Font"
             font.pixelSize: Math.round(button.height * 0.55)
         }
@@ -78,6 +81,30 @@ Rectangle {
             visible: (button.entry?.glyph ?? "") === ""
             implicitSize: Math.round(button.height * 0.6)
             source: button.entry?.image ?? ""
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: button.isTimer
+            preferredRendererType: Shape.CurveRenderer   // smooth edges
+
+            ShapePath {   // track
+                strokeColor: Theme.surfaceAlt; strokeWidth: 2; fillColor: "transparent"
+                PathAngleArc {
+                    centerX: button.width / 2; centerY: button.height / 2
+                    radiusX: button.width / 2 - 2; radiusY: radiusX
+                    startAngle: 0; sweepAngle: 360
+                }
+            }
+            ShapePath {   // time left, starting at 12 o'clock
+                strokeColor: CountdownState.paused ? Theme.muted : Theme.accent
+                strokeWidth: 2; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: button.width / 2; centerY: button.height / 2
+                    radiusX: button.width / 2 - 2; radiusY: radiusX
+                    startAngle: -90; sweepAngle: -360 * CountdownState.progress
+                }
+            }
         }
     }
 
@@ -96,6 +123,13 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: mouse => {
+            if (button.entry?.statusKey === "status-timer") {
+                if (mouse.button === Qt.LeftButton)
+                    TrayState.timerRequested()
+                else if (mouse.button === Qt.RightButton)
+                    CountdownState.togglePause()
+                return
+            }
             if (button.entry?.statusKey === "status-bluetooth") {
                 Quickshell.execDetached(["blueman-manager"])
                 return
