@@ -68,7 +68,7 @@ Board {
                 }
                 color: Theme.text
                 selectionColor: Theme.accent
-                selectedTextColor: Theme.surface
+                selectedTextColor: Theme.surfaceSolid
                 font.pixelSize: 13
                 clip: true
 

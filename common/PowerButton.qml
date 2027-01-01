@@ -18,7 +18,7 @@ Rectangle {
     radius: 16
     // #101010 is IslandPill's background, which is what the board sits on
     color: flat ? "transparent"
-         : armed ? Theme.warning : hover.hovered ? Theme.overlay : Theme.base
+         : armed ? Theme.warning : hover.hovered ? Theme.overlay : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: button.duration }

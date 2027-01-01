@@ -21,6 +21,7 @@
         ],
         "panicButton": true
     },
+    "opacity": 0.40,
     "timer": {
         "sound": "sounds/the_world!!!.wav"
     },

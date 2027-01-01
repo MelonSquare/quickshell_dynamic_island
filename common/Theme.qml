@@ -28,6 +28,16 @@ Singleton {
 
     readonly property var p: loaded ?? fallback
 
+    readonly property real opacity: {
+        const v = Settings.values.opacity
+        return typeof v === "number" ? Math.max(0, Math.min(1, v)) : 1
+    }
+
+    function fade(value: var): color {
+        const c = Qt.tint(value, "transparent")    // string or color -> color
+        return Qt.alpha(c, c.a * opacity)
+    }
+
     // "over" laid on "under" with the given strength, 0..1
     function mix(under: string, over: string, amount: real): color {
         return Qt.tint(under, Qt.alpha(over, amount))
@@ -102,12 +112,12 @@ Singleton {
         onLoadFailed: root.loaded = null
     }
 
-    readonly property color base: p.base                 // pill and tray circles
-    readonly property color surface: p.surface           // cards, rows, fields
-    readonly property color surfaceHover: p.surfaceHover
-    readonly property color surfaceAlt: p.surfaceAlt     // tracks, focused rows
-    readonly property color overlay: p.overlay           // hover, buttons
-    readonly property color overlayHover: p.overlayHover
+    readonly property color base: fade(p.base)                 // pill and tray circles
+    readonly property color surface: fade(p.surface)           // cards, rows, fields
+    readonly property color surfaceHover: fade(p.surfaceHover)
+    readonly property color surfaceAlt: fade(p.surfaceAlt)     // tracks, focused rows
+    readonly property color overlay: fade(p.overlay)           // hover, buttons
+    readonly property color overlayHover: fade(p.overlayHover)
     readonly property color text: p.text
     readonly property color textBright: p.textBright     // titles, clock
     readonly property color subtext: p.subtext
@@ -120,5 +130,9 @@ Singleton {
     readonly property color warning: p.warning           // armed confirm button
     readonly property color danger: p.danger
     readonly property color success: p.success
-    readonly property color criticalSurface: p.criticalSurface
+    readonly property color criticalSurface: fade(p.criticalSurface)
+
+    // Never faded
+    readonly property color baseSolid: p.base
+    readonly property color surfaceSolid: p.surface
 }

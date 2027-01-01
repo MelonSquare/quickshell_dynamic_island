@@ -10,7 +10,7 @@ WlSessionLockSurface {
     id: surface
 
     readonly property bool main: screen?.name === LockState.mainOutput
-    color: Theme.base
+    color: Theme.baseSolid
 
     // Set once the surface exists, which starts the fade-in
     property bool entered: false
@@ -69,7 +69,7 @@ WlSessionLockSurface {
         width: Math.hypot(surface.width, surface.height) * (1 - progress)
         height: width
         radius: width / 2
-        color: Theme.base   // opaque, so the snapshot stays hidden without an image
+        color: Theme.baseSolid   // opaque, so the snapshot stays hidden without an image
         opacity: surface.entered
                  && (picture.status !== Image.Loading || surface.waitedEnough) ? 1 : 0
 

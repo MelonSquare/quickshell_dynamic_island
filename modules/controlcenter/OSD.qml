@@ -54,7 +54,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: osd.icon
-            color: Theme.surface
+            color: Theme.surfaceSolid
             font.family: "Symbols Nerd Font"
             font.pixelSize: 14
         }
