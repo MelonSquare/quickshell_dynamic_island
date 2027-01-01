@@ -5,6 +5,7 @@ Rectangle {
     id: button
 
     property string icon
+    property bool flat: false   // no background (lock screen)
     // Shared parent with an `armedButton` property, so only one is armed
     required property Item group
     readonly property bool armed: group.armedButton === button
@@ -16,7 +17,8 @@ Rectangle {
     implicitHeight: 80
     radius: 16
     // #101010 is IslandPill's background, which is what the board sits on
-    color: armed ? Theme.warning : hover.hovered ? Theme.overlay : Theme.base
+    color: flat ? "transparent"
+         : armed ? Theme.warning : hover.hovered ? Theme.overlay : Theme.base
 
     Behavior on color {
         ColorAnimation { duration: button.duration }
@@ -26,7 +28,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: button.icon
-        color: Theme.text
+        color: button.flat && hover.hovered ? Theme.textBright : Theme.text
         font.family: "Symbols Nerd Font"
         font.pixelSize: 36
         opacity: button.armed ? 0 : 1
@@ -38,7 +40,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: "\uf00c"   // nf-fa-check
-        color: Theme.accentText
+        color: button.flat ? Theme.warning : Theme.accentText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 36
         opacity: button.armed ? 1 : 0

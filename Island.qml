@@ -91,6 +91,13 @@ Scope {
         }
     }
 
+    Connections {
+        target: LockState
+        function onLockedChanged(): void {
+            if (LockState.locked) { root.expanded = false; root.closePages() }
+        }
+    }
+
     Timer {
         id: peekTimer
         interval: 1000    // how long the indicator stays

@@ -26,7 +26,8 @@ Board {
 
         PowerButton {
             group: buttons
-            icon: "\uf023"   // nf-fa-lock (no action yet)
+            icon: "\uf023"   // nf-fa-lock
+            onConfirmed: LockState.lock()
         }
         PowerButton {
             group: buttons
