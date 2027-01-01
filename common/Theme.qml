@@ -44,7 +44,7 @@ Singleton {
     }
 
     // Turns Material Theme names into the roles used by the shell
-    function convert(content: string): var {
+    function convert(content: string, label: string): var {
         const c = parse(content)
         const needed = ["background", "second background", "contrast", "active",
                         "highlight", "foreground", "accent color", "white/black color",
