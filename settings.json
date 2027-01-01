@@ -13,6 +13,17 @@
         "com.obsproject.Studio": "\ueba7",
         "steam": "\uf1b6"
     },
+    "lock": {
+        "background": "~/Pictures/Wallpaper/wallhaven-nixos.png",
+        "outputs": [
+            "DP-1",
+            "eDP-1"
+        ],
+        "panicButton": true
+    },
+    "timer": {
+        "sound": "sounds/the_world!!!.wav"
+    },
     "tray": {
         "hidden": [
             "blueman",
@@ -29,13 +40,5 @@
     },
     "wallpaper": {
         "directory": "~/Pictures/Wallpaper"
-    },
-    "lock": {
-        "background": "~/Pictures/Wallpaper/wallhaven-nixos.png",
-        "outputs": [
-            "DP-1",
-            "eDP-1"
-        ],
-        "panicButton": true
     }
 }

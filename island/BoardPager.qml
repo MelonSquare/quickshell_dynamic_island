@@ -2,6 +2,7 @@ import QtQuick
 import qs.modules.calendar
 import qs.modules.controlcenter
 import qs.modules.power
+import qs.modules.timer
 
 // Circular pages, swapped by dragging with the left button
 Item {
@@ -53,7 +54,7 @@ Item {
         }
 
         // One component per page
-        model: [controlCenterPage, calendarPage, powerPage]
+        model: [controlCenterPage, calendarPage, timerPage, powerPage]
         delegate: Loader {
             required property Component modelData
             width: pages.width
@@ -64,5 +65,6 @@ Item {
 
     Component { id: controlCenterPage; ControlCenterPage {} }
     Component { id: calendarPage; CalendarPage {} }
+    Component { id: timerPage; TimerPage{} }
     Component { id: powerPage; PowerPage {} }
 }
