@@ -16,7 +16,7 @@ Singleton {
     }
     
     readonly property string dateTime: {
-        Qt.formatDateTime(clock.date, "ddd, MMM d   hh : mm : ss")
+        Qt.formatDateTime(clock.date, "ddd  MMM d   hh : mm : ss")
     }
 
     readonly property string date: {

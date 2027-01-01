@@ -13,6 +13,11 @@ Singleton {
     property string password: ""
     property bool failed: false
     readonly property bool checking: pam.active
+    property bool leaving: false      // unlocked, exit animation running
+    readonly property int exitDuration: 350
+
+    // Desktop snapshots for the transitions: tmpfs, private, removed on unlock
+    readonly property string shotDir: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-lock"
 
     // From lock.json
     property string background: ""
@@ -32,24 +37,44 @@ Singleton {
         property bool locked: false
     }
 
+    // Take the snapshots first: once locked, only the lock screen can be captured
     function lock(): void {
-        if (persist.locked)
+        if (persist.locked || snapshot.running)
             return
         password = ""
         failed = false
-        persist.locked = true
+        leaving = false
+        snapshot.command = ["sh", "-c",
+            'umask 077; d=$1; shift; mkdir -p "$d" && for o; do timeout 1 grim -t ppm -o "$o" "$d/$o.ppm"; done',
+            "sh", shotDir].concat(Quickshell.screens.map(s => s.name))
+        snapshot.running = true
+    }
+
+    // Lock even if the snapshot failed
+    Process {
+        id: snapshot
+        onExited: persist.locked = true
+    }
+
+    Timer {
+        id: exit
+        interval: root.exitDuration
+        onTriggered: root.unlock()
     }
 
     function unlock(): void {
         if (pam.active)
             pam.abort()
+        exit.stop()
         password = ""
         failed = false
         persist.locked = false
+        leaving = false
+        Quickshell.execDetached(["rm", "-rf", "--", shotDir])
     }
 
     function type(text: string): void {
-        if (checking)
+        if (checking || leaving)
             return
         failed = false
         password += text
@@ -63,7 +88,7 @@ Singleton {
     }
 
     function submit(): void {
-        if (checking || password === "")
+        if (checking || leaving || password === "")
             return
         failed = false
         if (!pam.start())
@@ -77,7 +102,9 @@ Singleton {
         onPamMessage: if (responseRequired) respond(root.password)
         onCompleted: result => {
             if (result === PamResult.Success) {
-                root.unlock()
+                root.password = ""
+                root.leaving = true
+                exit.start()
             } else {
                 root.password = ""
                 root.failed = true
