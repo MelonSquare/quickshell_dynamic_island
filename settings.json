@@ -23,7 +23,7 @@
     },
     "opacity": 0.40,
     "timer": {
-        "sound": "sounds/the_world!!!.wav"
+        "sound": "sounds/06_airhorne.wav"
     },
     "tray": {
         "hidden": [

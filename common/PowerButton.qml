@@ -61,15 +61,17 @@ Rectangle {
         }
     }
 
+    function press(): void {
+        if (armed) {
+            group.armedButton = null
+            confirmed()
+        } else {
+            group.armedButton = button
+        }
+    }
+
     MouseArea {
         anchors.fill: parent
-        onClicked: {
-            if (button.armed) {
-                button.group.armedButton = null
-                button.confirmed()
-            } else {
-                button.group.armedButton = button
-            }
-        }
+        onClicked: button.press()
     }
 }

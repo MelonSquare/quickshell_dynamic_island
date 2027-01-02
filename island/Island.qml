@@ -10,6 +10,7 @@ import qs.modules.theme
 import qs.modules.tray
 import qs.modules.wallpaper
 import qs.modules.workspaces
+import qs.modules.power
 import qs.services
 
 Scope {
@@ -24,6 +25,7 @@ Scope {
     property string launcherScreen: ""
     property string wallpaperScreen: ""
     property string themeScreen: ""
+    property string powerScreen: ""
     onExpandedChanged: if (expanded) closePages()
 
     // +1 = next board, -1 = previous board
@@ -44,6 +46,7 @@ Scope {
         launcherScreen = ""
         wallpaperScreen = ""
         themeScreen = ""
+        powerScreen = ""
     }
 
     // Opens on the focused output only, so one surface takes the keyboard
@@ -93,6 +96,15 @@ Scope {
         }
     }
 
+    function togglePower(): void {
+        const open = powerScreen === ""
+        closePages()
+        if (open) {
+            expanded = false
+            powerScreen = focusedScreen()
+        }
+    }
+
     Connections {
         target: NiriState
         function onFocusMoved(): void {
@@ -135,6 +147,7 @@ Scope {
         function launcher(): void { root.toggleLauncher() }
         function wallpaper(): void { root.toggleWallpaper() }
         function theme(): void { root.toggleTheme() }
+        function power(): void { root.togglePower() }
         function next(): void { if (root.expanded) root.boardStep(1) }
         function previous(): void { if (root.expanded) root.boardStep(-1) }
     }
@@ -156,7 +169,8 @@ Scope {
                                            && !pageHere && !root.expanded
             readonly property bool wallpaperHere: root.wallpaperScreen === modelData.name
             readonly property bool themeHere: root.themeScreen === modelData.name
-            readonly property bool pageHere: clipboardHere || centerHere || launcherHere || wallpaperHere || themeHere
+            readonly property bool powerHere: root.powerScreen === modelData.name
+            readonly property bool pageHere: clipboardHere || centerHere || launcherHere || wallpaperHere || themeHere || powerHere
             // Hovering the popup pauses its timeout
             readonly property bool holdingPopup: popupHere && pill.hovered
             onHoldingPopupChanged: NotificationState.hold(holdingPopup)
@@ -166,10 +180,11 @@ Scope {
             onLauncherHereChanged: resizeTimer.restart()
             onWallpaperHereChanged: resizeTimer.restart()
             onThemeHereChanged: resizeTimer.restart()
+            onPowerHereChanged: resizeTimer.restart()
 
             // Typing needs the keyboard. Overlay keeps pages visible over fullscreen.
             WlrLayershell.keyboardFocus:
-            clipboardHere || launcherHere || wallpaperHere || themeHere
+            clipboardHere || launcherHere || wallpaperHere || themeHere || powerHere
             ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             WlrLayershell.layer: pageHere ? WlrLayer.Overlay : WlrLayer.Top
 
@@ -219,7 +234,8 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 // Decides what the island shows. Add new conditions here.
-                current: island.themeHere ? themeView
+                current: island.powerHere ? powerView
+                       : island.themeHere ? themeView
                        : island.wallpaperHere ? wallpaperView
                        : island.launcherHere ? launcherView
                        : island.clipboardHere ? clipboardView
@@ -390,21 +406,39 @@ Scope {
                 }
 
                 IslandView {
-                        id: themeView
-                        reservedWidth: 483
-                        reservedHeight: 460
-                        anchors.centerIn: undefined
-                        anchors.top: parent.top
-                        anchors.topMargin: 7
-                        anchors.horizontalCenter: parent.horizontalCenter
+                    id: themeView
+                    reservedWidth: 483
+                    reservedHeight: 460
+                    anchors.centerIn: undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: 7
+                    anchors.horizontalCenter: parent.horizontalCenter
 
-                        Loader {
-                            active: island.themeHere || themeView.visible
-                            sourceComponent: ThemePage {
-                                onCloseRequested: root.themeScreen = ""
-                            }
-                            onImplicitHeightChanged: resizeTimer.restart()
+                    Loader {
+                        active: island.themeHere || themeView.visible
+                        sourceComponent: ThemePage {
+                            onCloseRequested: root.themeScreen = ""
                         }
+                        onImplicitHeightChanged: resizeTimer.restart()
+                    }
+                }
+
+                IslandView {
+                    id: powerView
+                    reservedWidth: 483
+                    reservedHeight: 112   // 80 px buttons + 16 px above and below
+                    anchors.centerIn: undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: 7
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    Loader {
+                        active: island.powerHere || powerView.visible
+                        sourceComponent: PowerPage {
+                            onCloseRequested: root.powerScreen = ""
+                        }
+                        onImplicitHeightChanged: resizeTimer.restart()
+                    }
                 }
             }
 
