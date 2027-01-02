@@ -5,7 +5,7 @@ import qs.modules.timer
 
 // Circular pages, swapped by dragging with the left button
 Item {
-    readonly property real maxPageWidth: 483
+    readonly property real maxPageWidth: 500
     implicitWidth: pages.currentItem?.item?.implicitWidth ?? maxPageWidth
     readonly property real maxPageHeight: 460   // must fit the tallest page
     readonly property bool busy: pages.currentItem?.item?.busy ?? false

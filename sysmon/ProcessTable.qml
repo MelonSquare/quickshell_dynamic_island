@@ -14,6 +14,7 @@ Rectangle {
     property var keys: []           // displayed order, frozen while armed
     property string message: ""
     signal closeRequested
+    signal moveRequested(bool right)
 
     readonly property var columns: [
         { title: "Name",  role: "name",  width: 170, right: false },
@@ -58,6 +59,14 @@ Rectangle {
         selectedIndex = Math.min(selectedIndex, keys.length - 1)
     }
 
+    // Same column again reverses the order
+    function sort(role: string): void {
+        descending = sortBy === role ? !descending : true
+        sortBy = role
+        armed = ""
+        message = ""
+    }
+
     function select(index: int): void {
         selectedIndex = index
         armed = ""
@@ -96,8 +105,26 @@ Rectangle {
     color: "#1e1e2e"
     focus: true
 
+    // The first letter of each column title sorts by it
+    Keys.onPressed: event => {
+        if (event.isAutoRepeat
+                || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+            return
+        const column = columns.find(
+            c => event.key === c.title[0].toUpperCase().charCodeAt(0))
+        if (!column)
+            return
+        sort(column.role)
+        event.accepted = true
+    }
     Keys.onUpPressed: move(-1)
     Keys.onDownPressed: move(1)
+    Keys.onLeftPressed: event => {
+        if (event.modifiers & Qt.ControlModifier) moveRequested(false)
+    }
+    Keys.onRightPressed: event => {
+        if (event.modifiers & Qt.ControlModifier) moveRequested(true)
+    }
     Keys.onEscapePressed: armed !== "" ? select(selectedIndex) : closeRequested()
     Keys.onDeletePressed: event => { if (!event.isAutoRepeat) terminate() }
 
@@ -137,16 +164,7 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (table.sortBy === parent.column.role)
-                            table.descending = !table.descending
-                        else {
-                            table.sortBy = parent.column.role
-                            table.descending = true
-                        }
-                        table.armed = ""
-                        table.message = ""
-                    }
+                    onClicked: table.sort(parent.column.role)
                 }
             }
         }
@@ -204,7 +222,7 @@ Rectangle {
     Text {
         id: footer
         anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 12 }
-        text: table.message || "↑↓ select   Del end process   Esc close"
+        text: table.message || "↑↓ select   Del end process   Ctrl+←→ move   n c m s p u sort   Esc close"
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: table.armed !== "" ? "#f9e2af" : "#a6adc8"

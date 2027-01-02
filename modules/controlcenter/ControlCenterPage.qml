@@ -13,7 +13,7 @@ Board {
     implicitWidth: 420
 
     // True while a slider is held, so the island must not close
-    readonly property bool busy: displayOsd.dragging || soundOsd.dragging
+    readonly property bool busy: displayOsd.dragging || soundOsd.dragging || music.dragging
 
     // Network: a connected cable wins over Wi-Fi
     readonly property var netDevices: Networking.devices.values
@@ -151,6 +151,11 @@ Board {
                 page.audio.volume = v
             }
             onDetailsRequested: Quickshell.execDetached(["pavucontrol"])
+        }
+
+        MusicPlayerModule {
+            id: music
+            width: parent.width
         }
     }
 }

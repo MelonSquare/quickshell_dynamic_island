@@ -6,6 +6,7 @@ Rectangle {
 
     property string icon
     property color iconColor: Theme.text
+    property int iconSize: 14
     property bool confirm: false
     property bool armed: false
     signal clicked
@@ -21,7 +22,7 @@ Rectangle {
         text: button.icon
         color: button.iconColor
         font.family: "Symbols Nerd Font"
-        font.pixelSize: 14
+        font.pixelSize: button.iconSize
         opacity: button.armed ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
@@ -30,7 +31,7 @@ Rectangle {
         text: "\uf00c"   // nf-fa-check
         color: Theme.accentText
         font.family: "Symbols Nerd Font"
-        font.pixelSize: 14
+        font.pixelSize: button.iconSize
         opacity: button.armed ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }

@@ -6,15 +6,32 @@ PanelWindow {
     id: window
 
     property bool open: false
+    property bool rightSide: false
+    property bool moving: false     // slid out, on the way to the other edge
+    property bool target: false
+    property bool animate: true
+    readonly property bool shown: open && !moving
     readonly property int panelWidth: 560
     readonly property int gap: 12
     readonly property int slideTime: 250
     signal dismissed
+    signal sideRequested(bool right)
 
-    function close(): void { open = false; unload.restart() }
+    function close(): void { swap.stop(); open = false; moving = false; unload.restart() }
     function reopen(): void { unload.stop(); open = true; table.forceActiveFocus() }
 
-    anchors.left: true          // no top/bottom anchor = vertically centred
+    // Slide out, change edge while hidden, slide back in
+    function moveTo(right: bool): void {
+        if (!open || moving || right === rightSide)
+            return
+        target = right
+        moving = true
+        swap.start()
+    }
+
+    // No top/bottom anchor = vertically centred
+    anchors.left: !rightSide
+    anchors.right: rightSide
     implicitWidth: panelWidth + gap
     implicitHeight: content.implicitHeight
     color: "transparent"
@@ -32,15 +49,28 @@ PanelWindow {
         onTriggered: window.dismissed()
     }
 
+    Timer {
+        id: swap
+        interval: window.slideTime
+        onTriggered: {
+            window.animate = false              // jump to the other edge unseen
+            window.sideRequested(window.target)
+            window.animate = true
+            Qt.callLater(() => window.moving = false)
+        }
+    }
+
     SysStats { id: stats }
 
     Column {
         id: content
         width: window.panelWidth
-        x: window.open ? window.gap : -width
+        x: window.rightSide ? (window.shown ? 0 : window.implicitWidth)
+                            : (window.shown ? window.gap : -width)
         spacing: 12
 
         Behavior on x {
+            enabled: window.animate
             NumberAnimation { duration: window.slideTime; easing.type: Easing.OutCubic }
         }
 
@@ -71,6 +101,7 @@ PanelWindow {
             height: 440
             processes: stats.processes
             onCloseRequested: window.close()
+            onMoveRequested: right => window.moveTo(right)
         }
     }
 }
